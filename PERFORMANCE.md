@@ -33,19 +33,16 @@ While DNA is flowing, the game made a little garbage on every single frame. Garb
 - The fix targeted garbage, and GC Alloc went from 70 B to **0 B** per frame: the slides' rule for gameplay. The managed heap also shrank (5.3 → 3.9 MB in use) because less garbage is waiting to be collected.
 - Frame time barely moves, and it shouldn't: most of the 16.3 ms is VSync, the game waiting for the 60 FPS cap. The real work is a few ms, so the game already fits the 16.7 ms budget on this phone. The win is no GC pauses, not a shorter frame.
 - Draw calls and triangles change a little between the two frames because the tap effects on screen (popups, burst pieces) are never exactly the same; the fix doesn't touch rendering.
-- Texture memory is 41 MB although the game imports only two textures (the rest of the art is drawn in code). Most of it is Unity's own textures, the font atlases and render targets; a Memory Profiler snapshot would be the next step to split it up.
+- Texture memory is 41 MB although the game loads only one imported texture (the rest of the art is drawn in code). Most of it is Unity's own textures, the font atlases and render targets; a Memory Profiler snapshot would be the next step to split it up.
 
 ## Textures for Android
-Almost all of the art is drawn in code at start-up (`ProceduralSprites`, small RGBA32 textures from 64x64 to 256x256), and the fonts' atlases live inside their TMP font assets. Only **two textures are imported** into the project, so these are the biggest ones:
+Almost all of the art is drawn in code at start-up (`ProceduralSprites`, small RGBA32 textures from 64x64 to 256x256), and the fonts' atlases live inside their TMP font assets. The only imported texture the game loads while it runs is the TMP emoji sheet, so it is the biggest one:
 
 | Texture | Size | Max Size (Android) | Android override | Mipmaps |
 |---|---|---|---|---|
 | `TextMesh Pro/Sprites/EmojiOne.png` | 512x512 | **512** (its real size) | **ASTC 4x4** | on → **off** (UI sprite, always shown at about its own size) |
-| `Game/Art/Icons/App Icon.png` | 1024x1024 | kept as it was | none, on purpose | off |
 
 ASTC 4x4 instead of 6x6: the emoji sheet is a grid of 128-pixel cells, and 4 divides 128 exactly, so no compression block mixes two neighbouring emoji.
-
-The App Icon is left uncompressed on purpose. We tried an ASTC override on it and the app icon disappeared: Unity builds the launcher icons from this texture, and that failed once it was compressed. It is also never loaded while the game runs (Android shows the launcher icon), so it costs no memory on the phone.
 
 ## Screenshots
 **Before** (frame 20774: CPU Usage, Rendering, Memory):

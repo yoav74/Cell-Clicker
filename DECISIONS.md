@@ -3,7 +3,7 @@
 ## 2026-12-02 — 60 FPS, set in code
 Options: 30 FPS (the slides' suggestion for idle games and menus) / 60 FPS / the phone's full refresh rate (90–120 Hz)
 Chose: `Application.targetFrameRate = 60`, set once in `Bootstrap` from a field (`targetFrameRate`), for every scene.
-Why: This game is built upon good visuals and feedback for the users so i think the baseline of satisfying visuals is 60 fps at minimum, at 30 the game loses it's feel on the first second. The Profiler on a Galaxy S25+ shows the real work is only a few ms of the 16.7 ms budget, so 60 costs little heat or battery. 90–120 FPS would double the work for an idle game where little moves.
+Why: This game is built upon good visuals and feedback for the users so i think the baseline of satisfying visuals is 60 fps at minimum, at 30 the game loses its feel on the first second. The Profiler on a Galaxy S25+ shows the real work is only a few ms of the 16.7 ms budget, so 60 costs little heat or battery. 90–120 FPS would double the work for an idle game where little moves.
 AI: checked the Profiler numbers with me, explained that most of the 16.3 ms frame is VSync waiting for the 60 FPS cap, and suggested 60 for the Level. It also suggested drawing the Home screen less often (`OnDemandRendering.renderFrameInterval`), which we left for later.
 Who: Yoav Gershman
 

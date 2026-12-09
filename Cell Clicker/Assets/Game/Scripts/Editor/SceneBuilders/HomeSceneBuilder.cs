@@ -15,9 +15,11 @@ namespace CellClicker.EditorTools
     /// and sets the Scene List to Bootstrap first (the phone opens the first scene), then Home, then Level.
     ///
     /// Layout (portrait, inside the safe area):
-    ///   Top    - Sound and Haptics toggles (top-right), game title
+    ///   Top    - Settings button (top-right), game title
     ///   Middle - DNA total + DNA/sec, and the "While you were away" card after a break
     ///   Bottom - big Play button in the thumb zone
+    /// The Settings popup (bottom sheet) holds the Player ID, log in / log out, and the Sound and Haptics toggles;
+    /// Register opens its own popup on top.
     /// </summary>
     public static class HomeSceneBuilder
     {
@@ -29,10 +31,12 @@ namespace CellClicker.EditorTools
 
         private static readonly Vector2 PlayButtonSize = new Vector2(620f, 200f);
         private static readonly Vector2 ToggleSize = new Vector2(220f, MinTapSize);
+        private static readonly Vector2 SettingsButtonSize = new Vector2(260f, MinTapSize);
         private const float SidePadding = 60f;
-        private const float ToggleTop = 30f;
-        private const float ToggleGap = 20f;
-        private const float TitleTop = 200f; // below the toggles
+        private const float SettingsTop = 30f;
+        private const float RowGap = 20f;
+        private const float InputHeight = 130f;
+        private const float TitleTop = 200f; // below the Settings button
 
         private static readonly Color Gold = new Color32(255, 196, 64, 255);
         private static readonly Color Ink = new Color32(30, 22, 10, 255);
@@ -40,6 +44,7 @@ namespace CellClicker.EditorTools
         private static readonly Color RateColor = new Color32(255, 205, 100, 255);
         private static readonly Color Subtle = new Color32(150, 180, 190, 220);
         private static readonly Color CardColor = new Color32(255, 255, 255, 18);
+        private static readonly Color FieldColor = new Color32(255, 255, 255, 26);
 
         [MenuItem("Cell Clicker/Build Home Scene")]
         public static void Build()
@@ -79,8 +84,6 @@ namespace CellClicker.EditorTools
             Stretch(safe);
             safe.gameObject.AddComponent<CellClicker.UI.SafeArea>(); // full name: Unity has its own SafeArea type
 
-            BuildSettingToggles(safe);
-
             RectTransform title = PinTop(Create("Title", safe), TitleTop, 200f, SidePadding, SidePadding);
             AddText(title.gameObject, "Cell Clicker", 150, Color.white, TmpSetup.GlowPreset);
 
@@ -100,6 +103,8 @@ namespace CellClicker.EditorTools
             Wire(home, "awayCard", awayCard);
             Wire(home, "awayAmountText", awayAmount);
             Wire(home, "awayDetailText", awayDetail);
+
+            BuildSettings(canvas, safe); // last, so its popup draws over everything
         }
 
         private static void BuildTotal(Transform safe, out TMP_Text total, out TMP_Text rate, out TMP_Text lastVisit)
@@ -133,18 +138,163 @@ namespace CellClicker.EditorTools
             return card.gameObject;
         }
 
-        // Top-right, away from Play: changed rarely, so they don't need the thumb zone.
-        private static void BuildSettingToggles(Transform safe)
+        // Top-right, away from Play: settings change rarely, so they don't need the thumb zone.
+        private static void BuildSettings(Transform canvas, Transform safe)
         {
-            float hapticsX = -SidePadding;
-            float soundX = hapticsX - ToggleSize.x - ToggleGap;
-            BuildSettingToggle<SoundToggleUI>(safe, "Sound Toggle", "Sound", new Vector2(soundX, -ToggleTop));
-            BuildSettingToggle<HapticsToggleUI>(safe, "Haptics Toggle", "Haptics", new Vector2(hapticsX, -ToggleTop));
+            PopupPanel popup = ShopPopupBuilder.BuildPopup(canvas, "Settings Popup", "Settings",
+                "Sound, haptics and your account", out RectTransform content);
+            // Built after Settings, so it opens on top of it.
+            PopupPanel registerPopup = BuildRegisterPopup(canvas);
+
+            RectTransform rect = Pin(Create("Settings Button", safe), Vector2.one, SettingsButtonSize, new Vector2(-SidePadding, -SettingsTop));
+            Button button = AddTextButton(rect, "Settings", new Color(1f, 1f, 1f, 0.12f), Color.white);
+            UnityEventTools.AddPersistentListener(button.onClick, popup.Open);
+
+            // Account first: on a phone the keyboard covers the bottom of the sheet.
+            BuildAccount(content, registerPopup);
+
+            RectTransform toggles = ContentRow(content, "Toggles", MinTapSize);
+            AddRowLayout(toggles);
+            BuildSettingToggle<SoundToggleUI>(toggles, "Sound Toggle", "Sound", Vector2.zero);
+            BuildSettingToggle<HapticsToggleUI>(toggles, "Haptics Toggle", "Haptics", Vector2.zero);
         }
 
-        private static void BuildSettingToggle<T>(Transform safe, string name, string title, Vector2 position) where T : SettingToggleUI
+        // Guest: log-in form + Register. Logged in: username + Log out. AccountUI shows one group at a time.
+        private static void BuildAccount(RectTransform content, PopupPanel registerPopup)
         {
-            RectTransform rect = Pin(Create(name, safe), Vector2.one, ToggleSize, position);
+            AddText(ContentRow(content, "Player ID Label", 50f).gameObject, "Player ID", 34, Subtle, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
+            TMP_Text playerId = AddText(ContentRow(content, "Player ID", 56f).gameObject, "-", 40, Color.white, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
+            TMP_Text status = BuildStatus(content);
+
+            RectTransform guest = Group(content, "Guest");
+            TMP_InputField username = BuildInput(guest, "Username Input", "Username", TMP_InputField.ContentType.Standard, 20);
+            TMP_InputField password = BuildInput(guest, "Password Input", "Password", TMP_InputField.ContentType.Password, 30);
+            RectTransform buttons = ContentRow(guest, "Buttons", MinTapSize);
+            AddRowLayout(buttons);
+            Button logIn = AddTextButton(Create("Log In Button", buttons), "Log in", Teal, Ink);
+            Button register = AddTextButton(Create("Register Button", buttons), "Register", new Color(1f, 1f, 1f, 0.12f), Color.white);
+
+            RectTransform loggedIn = Group(content, "Logged In");
+            TMP_Text usernameText = AddText(ContentRow(loggedIn, "Username", 64f).gameObject, "Logged in as", 48, Color.white, TmpSetup.PopupPreset, TextAlignmentOptions.Left);
+            Button logOut = AddTextButton(ContentRow(loggedIn, "Log Out Button", MinTapSize), "Log out", new Color32(255, 120, 110, 255), Ink);
+            loggedIn.gameObject.SetActive(false);
+
+            var account = content.gameObject.AddComponent<AccountUI>();
+            Wire(account, "statusText", status);
+            Wire(account, "playerIdText", playerId);
+            Wire(account, "guestGroup", guest.gameObject);
+            Wire(account, "usernameInput", username);
+            Wire(account, "passwordInput", password);
+            Wire(account, "logInButton", logIn);
+            Wire(account, "registerButton", register);
+            Wire(account, "registerPopup", registerPopup);
+            Wire(account, "loggedInGroup", loggedIn.gameObject);
+            Wire(account, "usernameText", usernameText);
+            Wire(account, "logOutButton", logOut);
+        }
+
+        private static PopupPanel BuildRegisterPopup(Transform canvas)
+        {
+            PopupPanel popup = ShopPopupBuilder.BuildPopup(canvas, "Register Popup", "Register",
+                "Keep your progress on any phone", out RectTransform content);
+
+            TMP_InputField username = BuildInput(content, "Username Input", "Username", TMP_InputField.ContentType.Standard, 20);
+            TMP_InputField password = BuildInput(content, "Password Input", "Password", TMP_InputField.ContentType.Password, 30);
+            TMP_Text status = BuildStatus(content);
+            Button create = AddTextButton(ContentRow(content, "Create Button", MinTapSize), "Create account", Gold, Ink);
+
+            var register = content.gameObject.AddComponent<RegisterUI>();
+            Wire(register, "statusText", status);
+            Wire(register, "popup", popup);
+            Wire(register, "usernameInput", username);
+            Wire(register, "passwordInput", password);
+            Wire(register, "createButton", create);
+            return popup;
+        }
+
+        private static TMP_Text BuildStatus(RectTransform content)
+        {
+            TMP_Text status = AddText(ContentRow(content, "Status", 96f).gameObject, "", 36, Teal, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
+            status.textWrappingMode = TextWrappingModes.Normal; // messages can be two lines
+            return status;
+        }
+
+        // A column of rows inside the popup list that can be hidden as one (the parent layout skips inactive children).
+        private static RectTransform Group(RectTransform content, string name)
+        {
+            RectTransform group = Create(name, content);
+            var layout = group.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 18f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return group;
+        }
+
+        private static TMP_InputField BuildInput(RectTransform content, string name, string placeholder,
+            TMP_InputField.ContentType contentType, int characterLimit)
+        {
+            GameObject go = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+            go.name = name;
+            go.transform.SetParent(content, false);
+            var element = go.AddComponent<LayoutElement>();
+            element.minHeight = element.preferredHeight = InputHeight;
+            go.GetComponent<Image>().color = FieldColor;
+
+            var input = go.GetComponent<TMP_InputField>();
+            input.textViewport.offsetMin = new Vector2(30f, 10f);
+            input.textViewport.offsetMax = new Vector2(-30f, -10f);
+            foreach (TextMeshProUGUI text in go.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                text.font = TmpSetup.DefaultFont;
+                text.color = Color.white;
+                text.alignment = TextAlignmentOptions.Left;
+                text.verticalAlignment = VerticalAlignmentOptions.Middle;
+            }
+            input.pointSize = 48;
+            input.contentType = contentType;
+            input.characterLimit = characterLimit;
+
+            var hint = (TMP_Text)input.placeholder;
+            hint.text = placeholder;
+            hint.color = Subtle;
+            return input;
+        }
+
+        /// <summary>A rounded button with a text label filling <paramref name="rect"/>.</summary>
+        private static Button AddTextButton(RectTransform rect, string label, Color fill, Color ink)
+        {
+            Image image = AddRounded(rect.gameObject, fill, 40f, raycast: true);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+
+            RectTransform labelRect = Create("Label", rect);
+            Stretch(labelRect);
+            AddText(labelRect.gameObject, label, 44, ink, null);
+            return button;
+        }
+
+        // A full-width row in the popup's scrolling list.
+        private static RectTransform ContentRow(RectTransform content, string name, float height)
+        {
+            RectTransform row = Create(name, content);
+            var element = row.gameObject.AddComponent<LayoutElement>();
+            element.minHeight = element.preferredHeight = height;
+            return row;
+        }
+
+        // Splits a row evenly between its children (two buttons side by side).
+        private static void AddRowLayout(RectTransform row)
+        {
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = RowGap;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+        }
+
+        private static void BuildSettingToggle<T>(Transform parent, string name, string title, Vector2 position) where T : SettingToggleUI
+        {
+            RectTransform rect = Pin(Create(name, parent), Vector2.one, ToggleSize, position);
             Image background = AddRounded(rect.gameObject, Color.white, 40f, raycast: true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = background;

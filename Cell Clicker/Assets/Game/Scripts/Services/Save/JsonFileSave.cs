@@ -27,6 +27,8 @@ namespace CellClicker.Platform
 
         public bool HasUnsyncedChanges => false;
 
+        public DateTime? LastSyncedUtc => null;
+
         public JsonFileSave() : this(DefaultPath) { }
 
         public JsonFileSave(string path)

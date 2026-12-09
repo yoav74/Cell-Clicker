@@ -30,9 +30,10 @@ Unity Gaming Services, environment **`development`** (set in `Bootstrap`). Packa
 - **Account:** in Settings, a guest can *Log in* (switches to the account's player, signing out of the new anonymous one first, and brings its progress back) or tap *Register*, which opens a popup that adds a username and password to the same player. Logged in, Settings shows the username and *Log out*. *Delete save* (tap twice) erases the progress on the phone and in the cloud. Passwords follow Unity's rule: 8-30 characters with upper and lower case, a digit and a symbol.
 - **Cloud Save:** `CloudSave` implements `ISaveService` on top of the local `JsonFileSave`, so no screen changed. The whole save is one key, `progress`. Local first: saved to the phone every 5 s; uploaded every 60 s while playing, and at once when the app goes to the background or the player leaves the Level.
 - **Remote Config:** `tap_base_power`, `offline_rate`, `offline_max_hours`, fetched once in Bootstrap after sign-in. The ScriptableObject values are the defaults when offline.
-- **Offline:** every network call is caught; Bootstrap waits at most 5 s, then plays with the local save. A failed upload keeps the save dirty and is retried at the next checkpoint (sign-in is retried too).
+- **Offline:** every network call is caught; Bootstrap waits at most 5 s, then plays with the local save. A failed upload keeps the save dirty and is retried at the next checkpoint (sign-in is retried too). Settings shows *Cloud save: synced HH:mm:ss* (or *waiting to upload*), and opening Settings is a checkpoint too, so the sync can be seen when the network comes back.
 - **Conflicts:** most progress (DNA/sec) wins; see `DECISIONS.md`.
-- **Video (reinstall → sign in → progress back):** _link here_
+- **Backups:** Android Auto Backup is off (`DisableAndroidBackup` sets `allowBackup="false"` at build time), so a reinstall never restores an old save file; the cloud save is the only backup. Logged-in players also stay logged in offline: the phone remembers the username (never the password).
+- **Video (reinstall → sign in → progress back):** https://youtube.com/shorts/vv4K7gJyPGM
 
 ### Data flow v2
 ```mermaid

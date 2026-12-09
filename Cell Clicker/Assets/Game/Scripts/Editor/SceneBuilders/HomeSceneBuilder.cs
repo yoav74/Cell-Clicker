@@ -197,6 +197,12 @@ namespace CellClicker.EditorTools
             AddText(ContentRow(content, "Player ID Label", 50f).gameObject, "Player ID", 34, Subtle, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
             TMP_Text playerId = AddText(ContentRow(content, "Player ID", 56f).gameObject, "-", 40, Color.white, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
 
+            // When the cloud last got the save: proof that offline progress syncs once the network is back.
+            RectTransform syncRow = ContentRow(content, "Cloud Sync", 96f);
+            TMP_Text sync = AddText(syncRow.gameObject, "Cloud save: -", 36, Teal, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
+            sync.textWrappingMode = TextWrappingModes.Normal;
+            Wire(syncRow.gameObject.AddComponent<CloudSyncStatusUI>(), "statusText", sync);
+
             var account = content.gameObject.AddComponent<AccountUI>();
             Wire(account, "statusText", status);
             Wire(account, "playerIdText", playerId);

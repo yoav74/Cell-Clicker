@@ -8,6 +8,12 @@ namespace CellClicker.Platform
         bool SoundOn { get; set; }
         bool HapticsOn { get; set; }
 
+        /// <summary>
+        /// The account last signed in on this phone (never the password), or null for a guest. Lets the game
+        /// show who is logged in while offline, before the server can say.
+        /// </summary>
+        string AccountUsername { get; set; }
+
         /// <summary>Fired after any setting changes, so toggles and services can update.</summary>
         event Action Changed;
     }

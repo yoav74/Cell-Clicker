@@ -41,6 +41,8 @@ namespace CellClicker.Platform
 
         public DateTime? LastSavedUtc => local.LastSavedUtc;
 
+        public DateTime? LastSyncedUtc { get; private set; }
+
         public bool HasUnsyncedChanges => dirty || mergedPlayerId == null || mergedPlayerId != auth.PlayerId;
 
         public string Load(string key) => local.Load(key);
@@ -109,12 +111,14 @@ namespace CellClicker.Platform
             {
                 local.Replace(cloud);
                 dirty = false;
+                LastSyncedUtc = DateTime.UtcNow;
                 Debug.Log($"Cell Clicker: loaded the cloud save of {player}");
                 Replaced?.Invoke();
             }
             else
             {
                 dirty = cloud.savedAtUtcTicks != phone.savedAtUtcTicks;
+                if (!dirty) LastSyncedUtc = DateTime.UtcNow;
                 Debug.Log($"Cell Clicker: kept the phone's save for {player}" + (dirty ? ", uploading it" : ", already in the cloud"));
             }
         }
@@ -126,6 +130,7 @@ namespace CellClicker.Platform
             await CloudSaveService.Instance.Data.Player.SaveAsync(data);
 
             if (version == sending) dirty = false;
+            LastSyncedUtc = DateTime.UtcNow;
             Debug.Log($"Cell Clicker: save uploaded to the cloud for {auth.PlayerId}");
         }
     }

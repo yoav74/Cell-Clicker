@@ -11,9 +11,11 @@ namespace CellClicker.Platform
     {
         private const string SoundKey = "settings.soundOn";
         private const string HapticsKey = "settings.hapticsOn";
+        private const string AccountKey = "account.username";
 
         private bool soundOn;
         private bool hapticsOn;
+        private string accountUsername;
 
         public event Action Changed;
 
@@ -21,6 +23,7 @@ namespace CellClicker.Platform
         {
             soundOn = Read(SoundKey);
             hapticsOn = Read(HapticsKey);
+            accountUsername = PlayerPrefs.HasKey(AccountKey) ? PlayerPrefs.GetString(AccountKey) : null;
         }
 
         public bool SoundOn
@@ -33,6 +36,21 @@ namespace CellClicker.Platform
         {
             get => hapticsOn;
             set => Write(ref hapticsOn, value, HapticsKey);
+        }
+
+        public string AccountUsername
+        {
+            get => accountUsername;
+            set
+            {
+                if (accountUsername == value) return;
+
+                accountUsername = value;
+                if (value == null) PlayerPrefs.DeleteKey(AccountKey);
+                else PlayerPrefs.SetString(AccountKey, value);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
         }
 
         // New players get sound and haptics on.

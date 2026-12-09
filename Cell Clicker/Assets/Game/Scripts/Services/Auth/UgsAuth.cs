@@ -19,18 +19,29 @@ namespace CellClicker.Platform
         private static readonly Regex PasswordRule = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,30}$");
 
         private readonly string environment;
+        private readonly ISettingsService settings;
         private Task<bool> signingIn;
 
         public event Action Changed;
 
         /// <param name="environment">UGS environment name, exactly as on the Dashboard (e.g. "development").</param>
-        public UgsAuth(string environment) => this.environment = environment;
+        /// <param name="settings">Remembers the account's username on the phone, for showing it while offline.</param>
+        public UgsAuth(string environment, ISettingsService settings)
+        {
+            this.environment = environment;
+            this.settings = settings;
+        }
 
         public bool IsSignedIn => UnityServices.State == ServicesInitializationState.Initialized && Auth.IsSignedIn;
 
         public string PlayerId => IsSignedIn ? Auth.PlayerId : null;
 
-        public string Username { get; private set; }
+        // Read from the phone, so it's known offline too; the server's answer updates it after sign-in.
+        public string Username
+        {
+            get => settings.AccountUsername;
+            private set => settings.AccountUsername = value;
+        }
 
         private static IAuthenticationService Auth => AuthenticationService.Instance;
 

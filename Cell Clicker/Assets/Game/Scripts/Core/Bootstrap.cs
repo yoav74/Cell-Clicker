@@ -34,9 +34,9 @@ namespace CellClicker.Core
         {
             Application.targetFrameRate = targetFrameRate;
 
-            // Order matters: Sound and Haptics read the Settings, and the Save needs Auth to reach the cloud.
+            // Order matters: Sound, Haptics and Auth read the Settings, and the Save needs Auth to reach the cloud.
             Services.Settings = new PlayerPrefsSettings();
-            Services.Auth = new UgsAuth(environment);
+            Services.Auth = new UgsAuth(environment, Services.Settings);
             Services.Save = new CloudSave(new JsonFileSave(), Services.Auth, new MostProgressRule(), cloudPushInterval);
             Services.Config = new ScriptableObjectConfigService(economy);
             Services.Sound = new AudioSourceSound(Services.Settings);

@@ -56,10 +56,13 @@ namespace CellClicker.Platform
             return written;
         }
 
+        // The empty save is uploaded too: a cloud copy left behind would come back at the next sync.
         public void DeleteAll()
         {
             local.DeleteAll();
-            dirty = false;
+            dirty = true;
+            version++;
+            _ = SyncAsync();
         }
 
         // One sync at a time; a checkpoint during a sync is covered by the next one (the save stays dirty).

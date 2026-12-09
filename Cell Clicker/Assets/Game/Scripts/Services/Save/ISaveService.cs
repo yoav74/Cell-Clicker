@@ -36,7 +36,7 @@ namespace CellClicker.Platform
         /// <summary>True while the cloud doesn't have the latest save yet (offline, or not uploaded so far).</summary>
         bool HasUnsyncedChanges { get; }
 
-        /// <summary>Erases all progress, in memory and in storage.</summary>
+        /// <summary>Erases all progress, in memory and in storage (including the cloud copy, at the next sync).</summary>
         void DeleteAll();
     }
 }

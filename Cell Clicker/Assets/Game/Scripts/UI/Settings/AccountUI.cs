@@ -70,8 +70,9 @@ namespace CellClicker.UI
             await Services.Save.SyncAsync();
             if (Services.Save.HasUnsyncedChanges) return "Can't log out while offline: your latest progress isn't saved to the cloud yet.";
 
-            Services.Save.DeleteAll();
+            // Sign out first, so the erased save is uploaded to the new guest, never over the account's.
             await Auth.SignOutAsync();
+            Services.Save.DeleteAll();
             await Services.Save.SyncAsync();
             SceneManager.LoadScene(SceneManager.GetActiveScene().name); // Home again, with the fresh save
             return null;

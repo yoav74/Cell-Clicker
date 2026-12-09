@@ -36,6 +36,9 @@ namespace CellClicker.EditorTools
         private const float SettingsTop = 30f;
         private const float RowGap = 20f;
         private const float InputHeight = 130f;
+        // Account popups cover almost the whole screen, so their fields sit in the top half, above the phone's keyboard.
+        private const float AccountSheetHeight = 0.94f;
+        private static readonly Color Danger = new Color32(255, 120, 110, 255);
         private const float TitleTop = 200f; // below the Settings button
 
         private static readonly Color Gold = new Color32(255, 196, 64, 255);
@@ -142,7 +145,7 @@ namespace CellClicker.EditorTools
         private static void BuildSettings(Transform canvas, Transform safe)
         {
             PopupPanel popup = ShopPopupBuilder.BuildPopup(canvas, "Settings Popup", "Settings",
-                "Sound, haptics and your account", out RectTransform content);
+                "Your account, sound and haptics", out RectTransform content, AccountSheetHeight);
             // Built after Settings, so it opens on top of it.
             PopupPanel registerPopup = BuildRegisterPopup(canvas);
 
@@ -151,21 +154,32 @@ namespace CellClicker.EditorTools
             UnityEventTools.AddPersistentListener(button.onClick, popup.Open);
 
             // Account first: on a phone the keyboard covers the bottom of the sheet.
-            BuildAccount(content, registerPopup);
+            TMP_Text status = BuildAccount(content, registerPopup);
 
             RectTransform toggles = ContentRow(content, "Toggles", MinTapSize);
             AddRowLayout(toggles);
             BuildSettingToggle<SoundToggleUI>(toggles, "Sound Toggle", "Sound", Vector2.zero);
             BuildSettingToggle<HapticsToggleUI>(toggles, "Haptics Toggle", "Haptics", Vector2.zero);
+
+            BuildDeleteSave(content, status);
+        }
+
+        // Last in the list, away from the buttons used often; it asks for a second tap before deleting.
+        private static void BuildDeleteSave(RectTransform content, TMP_Text status)
+        {
+            RectTransform rect = ContentRow(content, "Delete Save Button", MinTapSize);
+            Button button = AddTextButton(rect, "Delete save", new Color(1f, 1f, 1f, 0.08f), Danger);
+
+            var deleteSave = rect.gameObject.AddComponent<DeleteSaveUI>();
+            Wire(deleteSave, "statusText", status);
+            Wire(deleteSave, "deleteButton", button);
+            Wire(deleteSave, "label", rect.GetComponentInChildren<TMP_Text>());
         }
 
         // Guest: log-in form + Register. Logged in: username + Log out. AccountUI shows one group at a time.
-        private static void BuildAccount(RectTransform content, PopupPanel registerPopup)
+        // Fields first (right under the title, above the keyboard), then the status and the Player ID.
+        private static TMP_Text BuildAccount(RectTransform content, PopupPanel registerPopup)
         {
-            AddText(ContentRow(content, "Player ID Label", 50f).gameObject, "Player ID", 34, Subtle, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
-            TMP_Text playerId = AddText(ContentRow(content, "Player ID", 56f).gameObject, "-", 40, Color.white, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
-            TMP_Text status = BuildStatus(content);
-
             RectTransform guest = Group(content, "Guest");
             TMP_InputField username = BuildInput(guest, "Username Input", "Username", TMP_InputField.ContentType.Standard, 20);
             TMP_InputField password = BuildInput(guest, "Password Input", "Password", TMP_InputField.ContentType.Password, 30);
@@ -176,8 +190,12 @@ namespace CellClicker.EditorTools
 
             RectTransform loggedIn = Group(content, "Logged In");
             TMP_Text usernameText = AddText(ContentRow(loggedIn, "Username", 64f).gameObject, "Logged in as", 48, Color.white, TmpSetup.PopupPreset, TextAlignmentOptions.Left);
-            Button logOut = AddTextButton(ContentRow(loggedIn, "Log Out Button", MinTapSize), "Log out", new Color32(255, 120, 110, 255), Ink);
+            Button logOut = AddTextButton(ContentRow(loggedIn, "Log Out Button", MinTapSize), "Log out", Danger, Ink);
             loggedIn.gameObject.SetActive(false);
+
+            TMP_Text status = BuildStatus(content);
+            AddText(ContentRow(content, "Player ID Label", 50f).gameObject, "Player ID", 34, Subtle, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
+            TMP_Text playerId = AddText(ContentRow(content, "Player ID", 56f).gameObject, "-", 40, Color.white, TmpSetup.SoftShadowPreset, TextAlignmentOptions.Left);
 
             var account = content.gameObject.AddComponent<AccountUI>();
             Wire(account, "statusText", status);
@@ -191,17 +209,18 @@ namespace CellClicker.EditorTools
             Wire(account, "loggedInGroup", loggedIn.gameObject);
             Wire(account, "usernameText", usernameText);
             Wire(account, "logOutButton", logOut);
+            return status;
         }
 
         private static PopupPanel BuildRegisterPopup(Transform canvas)
         {
             PopupPanel popup = ShopPopupBuilder.BuildPopup(canvas, "Register Popup", "Register",
-                "Keep your progress on any phone", out RectTransform content);
+                "Keep your progress on any phone", out RectTransform content, AccountSheetHeight);
 
             TMP_InputField username = BuildInput(content, "Username Input", "Username", TMP_InputField.ContentType.Standard, 20);
             TMP_InputField password = BuildInput(content, "Password Input", "Password", TMP_InputField.ContentType.Password, 30);
-            TMP_Text status = BuildStatus(content);
             Button create = AddTextButton(ContentRow(content, "Create Button", MinTapSize), "Create account", Gold, Ink);
+            TMP_Text status = BuildStatus(content);
 
             var register = content.gameObject.AddComponent<RegisterUI>();
             Wire(register, "statusText", status);
@@ -254,6 +273,8 @@ namespace CellClicker.EditorTools
             input.pointSize = 48;
             input.contentType = contentType;
             input.characterLimit = characterLimit;
+            // Type straight into the field (no separate Android text box above the keyboard), so the text shows as it's typed.
+            input.shouldHideMobileInput = true;
 
             var hint = (TMP_Text)input.placeholder;
             hint.text = placeholder;

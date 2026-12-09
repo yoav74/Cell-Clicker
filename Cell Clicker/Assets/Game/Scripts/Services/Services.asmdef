@@ -1,7 +1,13 @@
 {
     "name": "Services",
     "rootNamespace": "CellClicker.Platform",
-    "references": [],
+    "references": [
+        "Unity.Services.Core",
+        "Unity.Services.Core.Environments",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudSave",
+        "Unity.Services.RemoteConfig"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -19,16 +19,52 @@ Add Bigger units that can mine more DNA, give each unit upgrades and have booste
 Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg).
 
 - **Scenes:** Bootstrap → Home → Level. Bootstrap is first in the Scene List, runs once and never comes back.
-- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Save → Config → Sound → Haptics (Sound and Haptics read Settings), then opens Home.
-- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Cloud Save, Ads, Notifications, Analytics, Trusted Time.
+- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
+- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Notifications, Analytics, Trusted Time. (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
 - **Assemblies:** Game.Editor → Game → Services. Services never references Game.
+
+## Backend (Milestone 6)
+Unity Gaming Services, environment **`development`** (set in `Bootstrap`). Packages: Authentication, Cloud Save, Remote Config.
+
+- **Sign-in:** anonymous, in Bootstrap, before Home. The Player ID is shown in **Settings** on the Home screen.
+- **Account:** in Settings, a guest can *Log in* (switches to the account's player, signing out of the new anonymous one first, and brings its progress back) or tap *Register*, which opens a popup that adds a username and password to the same player. Logged in, Settings shows the username and *Log out*. *Delete save* (tap twice) erases the progress on the phone and in the cloud. Passwords follow Unity's rule: 8-30 characters with upper and lower case, a digit and a symbol.
+- **Cloud Save:** `CloudSave` implements `ISaveService` on top of the local `JsonFileSave`, so no screen changed. The whole save is one key, `progress`. Local first: saved to the phone every 5 s; uploaded every 60 s while playing, and at once when the app goes to the background or the player leaves the Level.
+- **Remote Config:** `tap_base_power`, `offline_rate`, `offline_max_hours`, fetched once in Bootstrap after sign-in. The ScriptableObject values are the defaults when offline.
+- **Offline:** every network call is caught; Bootstrap waits at most 5 s, then plays with the local save. A failed upload keeps the save dirty and is retried at the next checkpoint (sign-in is retried too). Settings shows *Cloud save: synced HH:mm:ss* (or *waiting to upload*), and opening Settings is a checkpoint too, so the sync can be seen when the network comes back.
+- **Conflicts:** most progress (DNA/sec) wins; see `DECISIONS.md`.
+- **Backups:** Android Auto Backup is off (`DisableAndroidBackup` sets `allowBackup="false"` at build time), so a reinstall never restores an old save file; the cloud save is the only backup. Logged-in players also stay logged in offline: the phone remembers the username (never the password).
+- **Video (reinstall → sign in → progress back):** https://youtube.com/shorts/vv4K7gJyPGM
+
+### Data flow v2
+```mermaid
+flowchart LR
+    subgraph Phone
+        Tap["Tap / buy<br/>DnaHive, ShopRowUI"] --> Systems["DnaBank, TapPower,<br/>OrganismRoster, UpgradeSystem"]
+        Systems --> SaveSystem["SaveSystem<br/>Store + Flush every 5 s"]
+        SaveSystem --> CloudSave["CloudSave : ISaveService"]
+        CloudSave --> File[("save.json<br/>persistentDataPath<br/>instant, offline OK")]
+        Boot["Bootstrap"] --> Auth["UgsAuth<br/>anonymous / username + password"]
+        Boot --> RC["UgsRemoteConfig<br/>3 values, SO = default"]
+        Home["Home: Settings popup<br/>AccountUI, Player ID"] --> Auth
+    end
+    subgraph UGS["Unity Gaming Services · development"]
+        AuthSvc["Authentication<br/>Player ID"]
+        CS[("Cloud Save<br/>player · key 'progress'")]
+        RCS["Remote Config<br/>published keys"]
+    end
+    Auth -- "sign in<br/>(fails offline: keep playing)" --> AuthSvc
+    RC -- "fetch once after sign-in" --> RCS
+    CloudSave -- "push at checkpoints:<br/>every 60 s, pause, leave Level<br/>(fails offline: stay dirty, retry)" --> CS
+    CS -- "pull on first sync per player;<br/>MostProgressRule picks the winner" --> CloudSave
+```
+Reinstall or new phone: the token is gone, so Bootstrap signs in as a new anonymous player. **Sign in** in Settings → same Player ID as before → `CloudSave` pulls `progress` → the cloud save has more DNA/sec, so it replaces the phone's → Home shows the old DNA.
 
 ## Economy
 - **Economy sheet:** [Cell Clicker economy sheet](https://docs.google.com/spreadsheets/d/1eVmkNFCU8AGZUAolbHfTbk1OuyTBsEdRGJzb0rYiS4o/edit?gid=2000618970). Both checks say Yes.
 - **Currency:** DNA. Sources: tapping the Hive, Organisms (DNA/sec), Offline Earnings. Sinks every session: Tap Power and Organism levels (Organisms shop).
 - **Organisms:** each one costs ~12x the last and earns ~12x, so every new Organism multiplies income about 4x.
 - **Big sink:** the Upgrades shop. Richer DNA (+25% all DNA per level, price 3,000 × 3^level, the sheet's curve), Stronger Taps (+50% DNA per tap, 1,000 × 3^level) and Cheaper Organisms (-5% Organism cost, 5,000 × 4^level), 10 levels each. Prices grow ×3 because income grows ~×4 with every new Organism.
-- **Config:** every economy number lives in `Assets/Game/Data/Economy Config.asset` (it points at the Tap Power, Organism, Upgrade and Offline Earnings assets) and is read through `Services.Config`.
+- **Config:** every economy number lives in `Assets/Game/Data/Economy Config.asset` (it points at the Tap Power, Organism, Upgrade and Offline Earnings assets) and is read through `Services.Config`. Three of them can be overridden by Remote Config (see **Backend**).
 
 ## Repo map
 | File | What it is |

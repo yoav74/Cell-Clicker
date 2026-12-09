@@ -20,7 +20,20 @@ namespace CellClicker.UI
         [SerializeField] private TMP_Text awayAmountText;
         [SerializeField] private TMP_Text awayDetailText;
 
-        private void Start()
+        private void Start() => Refresh();
+
+        // A save with more progress can arrive from the cloud while Home is open (sign-in, or a slow network).
+        private void OnEnable()
+        {
+            if (Services.Save != null) Services.Save.Replaced += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            if (Services.Save != null) Services.Save.Replaced -= Refresh;
+        }
+
+        private void Refresh()
         {
             awayCard.SetActive(false);
             if (lastVisitText != null) lastVisitText.gameObject.SetActive(false);

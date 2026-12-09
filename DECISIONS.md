@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-09 — Save conflicts: the save with the most progress wins
+Options: last write wins / keep the most progress / ask the player / Cloud Save write lock
+Chose: keep the most progress, measured as DNA/sec (it only grows as Organisms and Upgrades are bought), on a tie the newer save wins. `MostProgressRule` decides it on the first cloud sync of each session (and after logging in). the losing save is replaced, and if the phone's save wins it is uploaded.
+Why: it's a one-player idle game with no trading or leaderboards, so the worst outcome is losing progress. With last write wins, a phone that played offline (or an old phone) could overwrite days of progress from another device. Asking the player would be one more screen for a rare case.
+AI: listed the four options from the lesson and recommended most progress for an idle game. I chose it. It also suggested DNA/sec rather than the DNA total, because the total goes down when DNA is spent.
+Who: Yoav Gershman
+
 ## 2026-12-02 — 60 FPS, set in code
 Options: 30 FPS (the slides' suggestion for idle games and menus) / 60 FPS / the phone's full refresh rate (90–120 Hz)
 Chose: `Application.targetFrameRate = 60`, set once in `Bootstrap` from a field (`targetFrameRate`), for every scene.

@@ -1,12 +1,14 @@
 using System;
 using CellClicker.Platform;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CellClicker.Core
 {
     /// <summary>
     /// Restores every <see cref="ISaveable"/> in the scene from <see cref="Services.Save"/> at startup and
     /// saves them back: every few seconds while playing, and when the app is paused, closed or the scene ends.
+    /// Pause and leaving the Level are also cloud checkpoints (<see cref="ISaveService.SyncAsync"/>).
     /// </summary>
     // Runs its Start before the UI's Start, so the HUD shows the loaded values instead of rolling up from 0.
     // By then every Awake has run, so the systems are ready to be restored.
@@ -36,6 +38,7 @@ namespace CellClicker.Core
                 return;
             }
             CollectTargets();
+            save.Replaced += OnReplaced;
         }
 
         private void Start()
@@ -53,13 +56,17 @@ namespace CellClicker.Core
         // Android may kill a backgrounded app without calling OnApplicationQuit, so pause is the important one.
         private void OnApplicationPause(bool paused)
         {
-            if (paused) Save();
+            if (paused) Checkpoint();
         }
 
-        private void OnApplicationQuit() => Save();
+        private void OnApplicationQuit() => Checkpoint();
 
         // Leaving the Level for the Home screen destroys this object; save so no progress is lost.
-        private void OnDestroy() => Save();
+        private void OnDestroy()
+        {
+            Checkpoint();
+            if (save != null) save.Replaced -= OnReplaced;
+        }
 
         public void Save()
         {
@@ -69,6 +76,21 @@ namespace CellClicker.Core
             ScheduleAutosave();
             foreach (ISaveable target in targets) save.Store(target.SaveKey, target.CaptureState());
             save.Flush(); // on failure the service logs it; the next autosave tries again
+        }
+
+        // Saves locally, then starts a cloud upload without waiting for it: the network never blocks the game.
+        private void Checkpoint()
+        {
+            Save();
+            if (loaded) _ = save.SyncAsync();
+        }
+
+        // A save with more progress came from the cloud (e.g. the network came back). Stop saving, so the old
+        // state can't overwrite it, and reopen the Level so every system starts from the new save.
+        private void OnReplaced()
+        {
+            loaded = false;
+            SceneManager.LoadScene(gameObject.scene.name);
         }
 
         private void Restore()

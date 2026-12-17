@@ -64,7 +64,7 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 
 - **Consent:** set to Granted in `Bootstrap` right after sign-in, before the first event (a "Share analytics" toggle in Settings comes in the privacy lesson).
 - **Wrapper:** `IAnalyticsService` / `UgsAnalytics` in `Services/Analytics/`, one event class per event in `Services/Analytics/Events/`. Screens and systems call only `Services.Analytics` (`TapPowerBought`, `OrganismLevelledUp`, `UpgradeBought`…); the Game assembly doesn't reference the Analytics SDK at all.
-- **Game Override:** `Tap Power test` on the Remote Config key `tap_base_power`: 50% of players get 2 DNA per tap instead of 1. Bootstrap sends the player's `assignmentId` (and the value they got) as `config_assigned`. Hypothesis, goal number and guard number: see `DECISIONS.md`.
+- **Game Override:** `Tap Power test` on the Remote Config key `tap_base_power`: 50% of players get 2 DNA per tap instead of 1. Bootstrap sends the player's `assignmentId` (and the value they got) as `config_assigned`. Hypothesis: see `DECISIONS.md`.
 
 **Event Browser** (development): our events arriving as valid events.
 

@@ -1,13 +1,10 @@
 # Decision log
 
 ## 2026-12-17 — Game Override: 2 DNA per tap for half the players
-Key: Remote Config `tap_base_power` (DNA per tap before any Tap Power level), environment `development`.
-Values and for whom: default 1 for everyone; the Game Override "Tap Power test" sets it to 2 for 50% of players at random (JEXL `true`, rollout 50%). The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.
-Why / hypothesis: the first minute decides whether a new player stays. At 1 DNA per tap the first Tap Power (10 DNA) and the first Bacterium (15 DNA) take 10–15 taps each; at 2 they come twice as fast. If tap_base_power goes from 1 to 2, more new players reach their first Organism (the first DNA/sec, the "it plays itself" moment) in their first session, because the first goals are reached sooner.
-Goal number: in the funnel, the % of players who go from `play_pressed` to `organism_level_up` with `Organism_name = "Bacterium"` in their first session.
-Guard number (must not drop): day-1 retention. Doubling early income could make the start too easy and leave less to chase; also watch that `upgrade_bought` per player doesn't drop.
-Length: decided before the start, at least 7 days (class players are too few for a real result; this run is to learn the flow).
-AI: suggested `tap_base_power` as the key (the only remote value that changes the first minute), the 1 → 2 values, the goal and guard numbers. I chose it.
+Options: test `tap_base_power` (DNA per tap) / `offline_rate` / `offline_max_hours` (the three Remote Config keys)
+Chose: Game Override "Tap Power test" on `tap_base_power` in `development`: default 1, set to 2 for 50% of players (JEXL `true`, rollout 50%), running at least 7 days. The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.
+Why: the first minute decides whether a new player stays, and only DNA per tap changes it (the offline keys only matter to returning players). Hypothesis: at 2 DNA per tap the first Tap Power and the first Bacterium come twice as fast, so more new players reach their first Organism in their first session. Goal number: the funnel's % from `play_pressed` to `organism_level_up` Bacterium. Guard number (must not drop): day-1 retention, because a too-easy start could leave less to chase; also watch `upgrade_bought` per player.
+AI: suggested `tap_base_power` as the key, the 1 → 2 values and the goal and guard numbers. I chose it.
 Who: Yoav Gershman
 
 ## 2026-12-09 — Save conflicts: the save with the most progress wins

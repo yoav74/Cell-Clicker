@@ -30,7 +30,7 @@ namespace CellClicker.Core
         [SerializeField] private float cloudPushInterval = 60f;
 
         private bool firstSceneOpened;
-            
+
         private void Awake()
         {
             Application.targetFrameRate = targetFrameRate;

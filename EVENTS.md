@@ -9,7 +9,6 @@ Unity also sends its standard events for us (`newPlayer`, `gameStarted`, `gameRu
 | Event | When it's sent | Parameters (type) | Question it answers |
 |---|---|---|---|
 | `play_pressed` | The player presses **Play** on the Home screen | `dna_per_sec` (Float) — DNA/sec in the save, 0 for a new player | How many players who open the app go on to play? Do returning players come back to tap, or only to collect? |
-| `shop_opened` | A shop popup opens | `shop` (String) — `"organisms"` or `"upgrades"` | Do players find the shops? Is the Upgrades button noticed at all? |
 | `tap_power_bought` | A Tap Power level is bought | `tap_power_level` (Integer) — level after buying, `price` (Float) — DNA spent | Is Tap Power really the first purchase, and how many levels do players buy before moving to Organisms? |
 | `organism_level_up` | An Organism is recruited or levelled up | `Organism_name` (String) — `Bacterium`, `Amoeba`, `Paramecium`, `Euglena`, `Volvox`, `Organism_level` (Integer) — level after buying (1 = recruited) | Does each new Organism unlock when the economy sheet says (~0.6, 5, 16, 30 min)? Where do players stall? |
 | `upgrade_bought` | An Upgrade level is bought | `upgrade_id` (String) — `richerDna`, `strongerTaps` or `cheaperOrganisms` (the Upgrade's save id), `upgrade_level` (Integer), `price` (Float) | Does anyone use the Upgrades shop, and which Upgrade do they buy first? |

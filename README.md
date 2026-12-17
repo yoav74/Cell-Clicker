@@ -60,10 +60,10 @@ flowchart LR
 Reinstall or new phone: the token is gone, so Bootstrap signs in as a new anonymous player. **Sign in** in Settings → same Player ID as before → `CloudSave` pulls `progress` → the cloud save has more DNA/sec, so it replaces the phone's → Home shows the old DNA.
 
 ## Analytics and Game Override (Milestone 7)
-UGS Analytics, environment **`development`**. The event plan (7 custom events, their parameters and the question each answers, and the funnel) is in [`EVENTS.md`](EVENTS.md).
+UGS Analytics, environment **`development`**. The event plan (6 custom events, their parameters and the question each answers, and the funnel) is in [`EVENTS.md`](EVENTS.md).
 
 - **Consent:** set to Granted in `Bootstrap` right after sign-in, before the first event (a "Share analytics" toggle in Settings comes in the privacy lesson).
-- **Wrapper:** `IAnalyticsService` / `UgsAnalytics` in `Services/Analytics/`, one event class per event in `Services/Analytics/Events/`. Screens and systems call only `Services.Analytics` (`TapPowerBought`, `OrganismLevelledUp`, `ShopOpened`…); the Game assembly doesn't reference the Analytics SDK at all.
+- **Wrapper:** `IAnalyticsService` / `UgsAnalytics` in `Services/Analytics/`, one event class per event in `Services/Analytics/Events/`. Screens and systems call only `Services.Analytics` (`TapPowerBought`, `OrganismLevelledUp`, `UpgradeBought`…); the Game assembly doesn't reference the Analytics SDK at all.
 - **Game Override:** `Tap Power test` on the Remote Config key `tap_base_power`: 50% of players get 2 DNA per tap instead of 1. Bootstrap sends the player's `assignmentId` (and the value they got) as `config_assigned`. Hypothesis, goal number and guard number: see `DECISIONS.md`.
 
 **Event Browser** (development): our events arriving as valid events.

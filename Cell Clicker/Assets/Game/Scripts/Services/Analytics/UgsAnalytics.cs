@@ -23,9 +23,6 @@ namespace CellClicker.Platform
         public void PlayPressed(double dnaPerSecond) =>
             Record(new PlayPressedEvent { DnaPerSecond = dnaPerSecond });
 
-        public void ShopOpened(string shop) =>
-            Record(new ShopOpenedEvent { Shop = shop });
-
         public void TapPowerBought(int level, double price) =>
             Record(new TapPowerBoughtEvent { TapPowerLevel = level, Price = price });
 

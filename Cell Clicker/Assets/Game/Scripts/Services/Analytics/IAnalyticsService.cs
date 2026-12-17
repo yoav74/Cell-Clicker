@@ -12,9 +12,6 @@ namespace CellClicker.Platform
         /// <summary>The player pressed Play on the Home screen.</summary>
         void PlayPressed(double dnaPerSecond);
 
-        /// <summary>A shop popup opened ("organisms" or "upgrades").</summary>
-        void ShopOpened(string shop);
-
         void TapPowerBought(int level, double price);
 
         /// <summary><paramref name="level"/> is the level after buying: 1 means the Organism was just recruited.</summary>

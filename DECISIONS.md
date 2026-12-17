@@ -3,7 +3,7 @@
 ## 2026-12-17 — Game Override: 2 DNA per tap for half the players
 Options: test `tap_base_power` (DNA per tap) / `offline_rate` / `offline_max_hours` (the three Remote Config keys)
 Chose: Game Override "Tap Power test" on `tap_base_power` in `development`: default 1, set to 2 for 50% of players (JEXL `true`, rollout 50%), running at least 7 days. The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.
-Why: the first minute decides whether a new player stays, and only DNA per tap changes it (the offline keys only matter to returning players). Hypothesis: at 2 DNA per tap the first Tap Power and the first Bacterium come twice as fast, so more new players reach their first Organism in their first session. Goal number: the funnel's % from `play_pressed` to `organism_level_up` Bacterium. Guard number (must not drop): day-1 retention, because a too-easy start could leave less to chase; also watch `upgrade_bought` per player.
+Why: the first minute decides whether a new player stays, and only DNA per tap changes it (the offline keys only matter to returning players). Hypothesis: at 2 DNA per tap the first Tap Power and the first Bacterium come twice as fast, so more new players reach their first Organism in their first session
 AI: suggested `tap_base_power` as the key, the 1 → 2 values and the goal and guard numbers. I chose it.
 Who: Yoav Gershman
 

@@ -24,7 +24,6 @@ gameStarted (standard)
   → play_pressed
   → tap_power_bought                 (the first purchase, 10 DNA)
   → organism_level_up  Organism_name = "Bacterium"   (first DNA/sec, ~0.6 min)
-  → organism_level_up  Organism_name = "Amoeba"      (~5 min)
   → upgrade_bought                   (first Upgrade, 1,000+ DNA)
 ```
 

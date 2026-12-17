@@ -84,6 +84,7 @@ namespace CellClicker.Organisms
             organism.LevelUp();
             RecalculateRate();
             LevelChanged?.Invoke(organism);
+            Services.Analytics?.OrganismLevelledUp(organism.Definition.DisplayName, organism.Level);
             return true;
         }
 

@@ -23,7 +23,7 @@ Planned, in no fixed order. Don't treat these as existing code; when one is buil
 - **Achievements** (total DNA earned, most DNA held, DNA/sec records) that grant generation multipliers.
 - **Evolution:** at DNA/sec milestones the hive's theme evolves: cell → microscopic creatures → bugs → animals → humans (maybe space and aliens).
 - Seeing all of the player's units on screen.
-- **Services:** Ads, Notifications, Analytics, Trusted Time (so daily boosters can't be cheated by changing the clock). Each one becomes a new service in `Services/<Name>/` (see the README diagram).
+- **Services:** Ads, Notifications, Trusted Time (so daily boosters can't be cheated by changing the clock). Each one becomes a new service in `Services/<Name>/` (see the README diagram).
 - Real art and audio in place of the code-drawn placeholders; a better look for the Sound/Haptics buttons.
 - Maybe later: a prestige-style reset (see `DECISIONS.md`).
 
@@ -31,7 +31,7 @@ Planned, in no fixed order. Don't treat these as existing code; when one is buil
 - Engine: Unity 6000.6.7f1, C#
 - Target: Android (portrait)
 - UI: uGUI + TextMeshPro (in `com.unity.ugui` 2.6; TMP Essential Resources in `Assets/TextMesh Pro/`), URP 17.6, Input System 1.20
-- Unity Gaming Services (environment `development`, set in `Bootstrap`): Authentication 3.9, Cloud Save 3.4, Remote Config 4.3. Only the `Services` assembly references them. No other SDKs.
+- Unity Gaming Services (environment `development`, set in `Bootstrap`): Authentication 3.9, Cloud Save 3.4, Remote Config 4.3, Analytics 6.3. Only the `Services` assembly references them. No other SDKs.
 
 ## Architecture
 
@@ -42,14 +42,14 @@ Planned, in no fixed order. Don't treat these as existing code; when one is buil
 
 ### Start-up, scenes and assemblies
 - Scene List: **Bootstrap** → **Home** → **Level** (`Assets/Game/Scenes/`).
-- **Bootstrap** scene: the default camera and light, a `Services` object with `Bootstrap` (Core), and a `Loading Canvas` (`LoadingScreenUI`: background, pulsing cell, "Connecting...") seen after Unity's splash while Bootstrap goes online. `Bootstrap` sets 60 FPS, creates the services in this order: **Settings → Auth → Save → Config → Sound → Haptics** (Sound and Haptics read Settings; the Save needs Auth), then in `Start` goes online (sign in → Remote Config → Cloud Save sync, at most `onlineTimeout` seconds) and loads Home. It holds the `EconomyConfig` asset in a field and hands it to the Config service. Nothing else creates services. Always press Play from Bootstrap.
+- **Bootstrap** scene: the default camera and light, a `Services` object with `Bootstrap` (Core), and a `Loading Canvas` (`LoadingScreenUI`: background, pulsing cell, "Connecting...") seen after Unity's splash while Bootstrap goes online. `Bootstrap` sets 60 FPS, creates the services in this order: **Settings → Auth → Save → Config → Sound → Haptics → Analytics** (Sound and Haptics read Settings; the Save needs Auth), then in `Start` goes online (sign in → analytics consent → Remote Config + `config_assigned` → Cloud Save sync, at most `onlineTimeout` seconds) and loads Home. It holds the `EconomyConfig` asset in a field and hands it to the Config service. Nothing else creates services. Always press Play from Bootstrap.
 - **Home**: title, DNA total, "While you were away" card, Settings button (top-right) opening the Settings popup, Play. **Level**: the hive. `ScreenFlow` (UI) has `Play()` / `Back()`; Level has a Home button top-left.
 - Three assemblies, dependencies point one way: **Game.Editor → Game → Services**.
   - `Services` (`Assets/Game/Scripts/Services/Services.asmdef`, namespace `CellClicker.Platform`): references only the UGS packages. Never reference Game code from here.
   - `Game` (`Assets/Game/Scripts/Game.asmdef`): everything in `Scripts/` except `Services/` and `Editor/`. References Services, TextMeshPro, uGUI, Input System.
   - `Game.Editor` (`Assets/Game/Scripts/Editor/Game.Editor.asmdef`, Editor only): menus and scene builders. Never in the APK.
   - A script that needs a new package → add it to that assembly's references.
-- Scripts by feature: `Core/{Dna,Save,OfflineEarnings,Economy,Upgrades}`, `Hive/{Feedback,TapPower}`, `Organisms`, `UI/{Hud,TapEffects,Shop,Screens,Settings,Placeholders}`, `Services/{Auth,Save,Settings,Config,RemoteConfig,Sound,Haptics}`, `Editor/{SceneBuilders,Defaults,Tools}`. Namespaces `CellClicker.Core/Hive/Organisms/UI/Platform/EditorTools` (by top folder, not subfolder).
+- Scripts by feature: `Core/{Dna,Save,OfflineEarnings,Economy,Upgrades}`, `Hive/{Feedback,TapPower}`, `Organisms`, `UI/{Hud,TapEffects,Shop,Screens,Settings,Placeholders}`, `Services/{Auth,Save,Settings,Config,RemoteConfig,Sound,Haptics,Analytics}`, `Editor/{SceneBuilders,Defaults,Tools}`. Namespaces `CellClicker.Core/Hive/Organisms/UI/Platform/EditorTools` (by top folder, not subfolder).
 
 ### Services (`Services` assembly)
 - `Services` is a static class with one property per service, set only by `Bootstrap`. Screens and systems use `Services.X`, never PlayerPrefs, files or platform APIs directly. Calls that can run without Bootstrap use `?.` (e.g. `Services.Sound?.Play(...)`).
@@ -60,6 +60,7 @@ Planned, in no fixed order. Don't treat these as existing code; when one is buil
 - **Remote Config** – `IRemoteConfigService` / `UgsRemoteConfig`: fetched once in Bootstrap after sign-in (not a `Services` property: nothing else reads it). `EconomyConfig.WithRemoteValues` builds runtime copies of the assets with the remote values on top (never edit the assets at runtime: Play-mode changes stick in the Editor); keys are constants on the definitions. New remote value = a key constant + one line in that definition's `WithRemoteValues`, and the key on the Dashboard (Publish).
 - **Sound** – `ISoundService` / `AudioSourceSound`: `Play(clip, volume, pitch)` on a pool of 8 AudioSources that survives scene changes; silent while Sound is off.
 - **Haptics** – `IHapticsService` / `AndroidHaptics`: `Pulse(HapticStrength.Light/Medium/Heavy)` via Android `VibrationEffect`; does nothing in the Editor or while Haptics is off.
+- **Analytics** – `IAnalyticsService` / `UgsAnalytics`: one method per custom event (`PlayPressed`, `TapPowerBought`, `OrganismLevelledUp`, `UpgradeBought`, `OfflineEarningsCollected`, `ConfigAssigned`), one `Unity.Services.Analytics.Event` subclass per event in `Services/Analytics/Events/`; `SetConsent` (Granted in Bootstrap). Skips quietly before UGS starts. The event plan is `EVENTS.md`; a new event = a row there, an Event class, a method, and the event defined + enabled in Event Manager (`development`). Game code calls `Services.Analytics?.X`, never the SDK.
 - New service = interface + implementation in its own `Services/<Name>/` folder, a property on `Services`, one line in `Bootstrap` in the right order.
 
 ### Game systems

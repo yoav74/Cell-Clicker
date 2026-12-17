@@ -11,7 +11,7 @@ namespace CellClicker.Platform
     /// </summary>
     public class UgsRemoteConfig : IRemoteConfigService
     {
-        // Empty for now: no per-player targeting (Game Overrides) yet.
+        // Empty: the Game Override targets a random % of all players (JEXL true), so it needs no attributes.
         private struct UserAttributes { }
         private struct AppAttributes { }
 
@@ -32,6 +32,8 @@ namespace CellClicker.Platform
             }
             return fetched;
         }
+
+        public string AssignmentId => fetched ? RemoteConfigService.Instance.appConfig.assignmentId : "";
 
         public float GetFloat(string key, float fallback) =>
             fetched ? RemoteConfigService.Instance.appConfig.GetFloat(key, fallback) : fallback;

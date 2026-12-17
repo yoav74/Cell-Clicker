@@ -12,5 +12,6 @@ namespace CellClicker.Platform
         public static IConfigService Config { get; set; }
         public static ISoundService Sound { get; set; }
         public static IHapticsService Haptics { get; set; }
+        public static IAnalyticsService Analytics { get; set; }
     }
 }

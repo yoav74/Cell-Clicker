@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using CellClicker.Hive;
 using CellClicker.Platform;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -41,6 +42,7 @@ namespace CellClicker.Core
             Services.Config = new ScriptableObjectConfigService(economy);
             Services.Sound = new AudioSourceSound(Services.Settings);
             Services.Haptics = new AndroidHaptics(Services.Settings);
+            Services.Analytics = new UgsAnalytics();
         }
 
         // Offline is normal: give the network a few seconds, then play with the local save and the built-in values.
@@ -52,19 +54,35 @@ namespace CellClicker.Core
             SceneManager.LoadScene(firstScene);
         }
 
-        // Order matters: Remote Config and Cloud Save need a signed-in player.
+        // Order matters: consent before the first event, and Remote Config and Cloud Save need a signed-in player.
         private async Task GoOnlineAsync()
         {
             if (!await Services.Auth.EnsureSignedInAsync()) return;
 
+            // Granted for every player while testing in development; a "Share analytics" toggle in Settings comes later.
+            Services.Analytics.SetConsent(true);
+
             var remote = new UgsRemoteConfig();
             // Read once, before any screen: values must not change under a running game.
-            if (await remote.FetchAsync() && !firstSceneOpened && economy != null)
+            if (await remote.FetchAsync())
             {
-                Services.Config = new ScriptableObjectConfigService(economy.WithRemoteValues(remote));
+                if (!firstSceneOpened && economy != null)
+                {
+                    Services.Config = new ScriptableObjectConfigService(economy.WithRemoteValues(remote));
+                }
+                ReportConfigAssigned(remote);
             }
 
             await Services.Save.SyncAsync();
+        }
+
+        // Tells Analytics which Game Override group this player is in, so every event can be split by group.
+        // Sends the value this session really plays with: a late fetch doesn't change the running game.
+        private void ReportConfigAssigned(IRemoteConfigService remote)
+        {
+            TapPowerDefinition tapPower = Services.Config.Economy()?.TapPower;
+            float tapBasePower = tapPower != null ? (float)tapPower.TapPowerAt(0) : 0f;
+            Services.Analytics.ConfigAssigned(remote.AssignmentId, tapBasePower);
         }
     }
 }

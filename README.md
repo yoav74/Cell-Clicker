@@ -19,8 +19,8 @@ Add Bigger units that can mine more DNA, give each unit upgrades and have booste
 Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg).
 
 - **Scenes:** Bootstrap → Home → Level. Bootstrap is first in the Scene List, runs once and never comes back.
-- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
-- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Notifications, Analytics, Trusted Time. (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
+- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Analytics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
+- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Notifications, Trusted Time (Analytics is real since Milestone 7). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
 - **Assemblies:** Game.Editor → Game → Services. Services never references Game.
 
 ## Backend (Milestone 6)
@@ -58,6 +58,21 @@ flowchart LR
     CS -- "pull on first sync per player;<br/>MostProgressRule picks the winner" --> CloudSave
 ```
 Reinstall or new phone: the token is gone, so Bootstrap signs in as a new anonymous player. **Sign in** in Settings → same Player ID as before → `CloudSave` pulls `progress` → the cloud save has more DNA/sec, so it replaces the phone's → Home shows the old DNA.
+
+## Analytics and Game Override (Milestone 7)
+UGS Analytics, environment **`development`**. The event plan (6 custom events, their parameters and the question each answers, and the funnel) is in [`EVENTS.md`](EVENTS.md).
+
+- **Consent:** set to Granted in `Bootstrap` right after sign-in, before the first event (a "Share analytics" toggle in Settings comes in the privacy lesson).
+- **Wrapper:** `IAnalyticsService` / `UgsAnalytics` in `Services/Analytics/`, one event class per event in `Services/Analytics/Events/`. Screens and systems call only `Services.Analytics` (`TapPowerBought`, `OrganismLevelledUp`, `UpgradeBought`…); the Game assembly doesn't reference the Analytics SDK at all.
+- **Game Override:** `Tap Power test` on the Remote Config key `tap_base_power`: 50% of players get 2 DNA per tap instead of 1. Bootstrap sends the player's `assignmentId` (and the value they got) as `config_assigned`. Hypothesis: see `DECISIONS.md`.
+
+**Event Browser** (development): our events arriving as valid events.
+
+![Event Browser with Cell Clicker's custom events](docs/screenshots/m7-event-browser.png)
+
+**Funnel** (Analytics → Funnels): `gameStarted → play_pressed → tap_power_bought → organism_level_up (Bacterium) → upgrade_bought`.
+
+![Cell Clicker funnel in the UGS Dashboard](docs/screenshots/m7-funnel.png)
 
 ## Economy
 - **Economy sheet:** [Cell Clicker economy sheet](https://docs.google.com/spreadsheets/d/1eVmkNFCU8AGZUAolbHfTbk1OuyTBsEdRGJzb0rYiS4o/edit?gid=2000618970). Both checks say Yes.

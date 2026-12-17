@@ -53,8 +53,10 @@ namespace CellClicker.Core
             double earned = settings.Calculate(generator.DnaPerSecond, away);
             if (earned <= 0) return;
 
+            TimeSpan paid = settings.PaidTime(away);
             bank.Add(earned);
-            Collected?.Invoke(earned, settings.PaidTime(away));
+            Collected?.Invoke(earned, paid);
+            Services.Analytics?.OfflineEarningsCollected(earned, (int)paid.TotalMinutes);
         }
 
         // Never pay the same stretch of time twice, even if no save happened in between.

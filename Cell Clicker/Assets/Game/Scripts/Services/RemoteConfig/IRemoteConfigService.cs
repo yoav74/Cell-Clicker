@@ -12,5 +12,8 @@ namespace CellClicker.Platform
         Task<bool> FetchAsync();
 
         float GetFloat(string key, float fallback);
+
+        /// <summary>Which Game Override this player got (empty when none, or when offline).</summary>
+        string AssignmentId { get; }
     }
 }

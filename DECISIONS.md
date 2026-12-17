@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-17 — Game Override: 2 DNA per tap for half the players
+Options: test `tap_base_power` (DNA per tap) / `offline_rate` / `offline_max_hours` (the three Remote Config keys)
+Chose: Game Override "Tap Power test" on `tap_base_power` in `development`: default 1, set to 2 for 50% of players (JEXL `true`, rollout 50%), running at least 7 days. The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.
+Why: the first minute decides whether a new player stays, and only DNA per tap changes it (the offline keys only matter to returning players). Hypothesis: at 2 DNA per tap the first Tap Power and the first Bacterium come twice as fast, so more new players reach their first Organism in their first session
+AI: suggested `tap_base_power` as the key and the 1 → 2 values. I chose it.
+Who: Yoav Gershman
+
 ## 2026-12-09 — Save conflicts: the save with the most progress wins
 Options: last write wins / keep the most progress / ask the player / Cloud Save write lock
 Chose: keep the most progress, measured as DNA/sec (it only grows as Organisms and Upgrades are bought), on a tie the newer save wins. `MostProgressRule` decides it on the first cloud sync of each session (and after logging in). the losing save is replaced, and if the phone's save wins it is uploaded.

@@ -57,10 +57,12 @@ namespace CellClicker.Hive
 
         public bool TryLevelUp()
         {
-            if (!bank.TrySpend(NextCost)) return false;
+            double price = NextCost;
+            if (!bank.TrySpend(price)) return false;
 
             Level++;
             Changed?.Invoke();
+            Services.Analytics?.TapPowerBought(Level, price);
             return true;
         }
 

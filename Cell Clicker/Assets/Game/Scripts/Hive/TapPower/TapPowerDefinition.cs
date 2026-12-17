@@ -1,4 +1,5 @@
 using System;
+using CellClicker.Platform;
 using UnityEngine;
 
 namespace CellClicker.Hive
@@ -33,6 +34,17 @@ namespace CellClicker.Hive
         public double CostAt(int level) => Math.Floor(baseCost * Math.Pow(costGrowth, level));
 
         public double TapPowerAt(int level) => baseTapPower + tapPowerPerLevel * level;
+
+        /// <summary>Remote Config key for <see cref="baseTapPower"/>.</summary>
+        public const string BaseTapPowerKey = "tap_base_power";
+
+        /// <summary>A runtime copy with the Remote Config value on top; this asset is the default and never changes.</summary>
+        public TapPowerDefinition WithRemoteValues(IRemoteConfigService remote)
+        {
+            TapPowerDefinition copy = Instantiate(this);
+            copy.baseTapPower = Math.Max(0, remote.GetFloat(BaseTapPowerKey, (float)baseTapPower));
+            return copy;
+        }
 
         private void OnValidate()
         {

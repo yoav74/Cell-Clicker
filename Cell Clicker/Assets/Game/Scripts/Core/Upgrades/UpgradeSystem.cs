@@ -43,10 +43,12 @@ namespace CellClicker.Core
 
         public bool TryBuy(Upgrade upgrade)
         {
-            if (upgrade.IsMaxed || !bank.TrySpend(upgrade.NextCost)) return false;
+            double price = upgrade.NextCost;
+            if (upgrade.IsMaxed || !bank.TrySpend(price)) return false;
 
             upgrade.LevelUp();
             Recalculate();
+            Services.Analytics?.UpgradeBought(upgrade.Definition.SaveId, upgrade.Level, price);
             return true;
         }
 

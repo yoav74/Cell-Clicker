@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace CellClicker.Platform
@@ -18,6 +19,15 @@ namespace CellClicker.Platform
         public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
 
         public DateTime? LastSavedUtc { get; private set; }
+
+        // A local file is never replaced from outside and has nothing to sync.
+        public event Action Replaced { add { } remove { } }
+
+        public Task SyncAsync() => Task.CompletedTask;
+
+        public bool HasUnsyncedChanges => false;
+
+        public DateTime? LastSyncedUtc => null;
 
         public JsonFileSave() : this(DefaultPath) { }
 
@@ -48,6 +58,25 @@ namespace CellClicker.Platform
             {
                 Debug.LogWarning($"Cell Clicker: could not save: {e.Message}");
                 return false;
+            }
+        }
+
+        /// <summary>A deep copy of the save as it is now, safe to send while the game keeps changing the original.</summary>
+        internal SaveFile Snapshot() => JsonUtility.FromJson<SaveFile>(JsonUtility.ToJson(file));
+
+        /// <summary>Takes <paramref name="replacement"/> (a save from the cloud) as the save, and writes it to the file.</summary>
+        internal void Replace(SaveFile replacement)
+        {
+            file = replacement;
+            LastSavedUtc = TryGetUtc(file.savedAtUtcTicks, out DateTime savedAt) ? savedAt : null;
+
+            try
+            {
+                store.Write(file);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Cell Clicker: could not write the cloud save to the phone: {e.Message}");
             }
         }
 

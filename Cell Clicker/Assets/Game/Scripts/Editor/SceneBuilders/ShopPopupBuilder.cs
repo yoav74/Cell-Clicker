@@ -110,7 +110,9 @@ namespace CellClicker.EditorTools
         }
 
         /// <summary>A bottom-sheet popup (closed at start) with a title and a scrolling list; rows go into <paramref name="content"/>.</summary>
-        public static PopupPanel BuildPopup(Transform canvas, string name, string titleText, string subtitleText, out RectTransform content)
+        /// <param name="heightShare">Share of the safe area the sheet covers; taller sheets keep text fields above the keyboard.</param>
+        public static PopupPanel BuildPopup(Transform canvas, string name, string titleText, string subtitleText, out RectTransform content,
+            float heightShare = SheetHeight)
         {
             RectTransform root = Create(name, canvas);
             Stretch(root);
@@ -132,7 +134,7 @@ namespace CellClicker.EditorTools
             // Bottom sheet: easy to reach with a thumb, and the hive stays visible above it.
             RectTransform sheet = Create("Sheet", safe);
             sheet.anchorMin = Vector2.zero;
-            sheet.anchorMax = new Vector2(1f, SheetHeight);
+            sheet.anchorMax = new Vector2(1f, heightShare);
             sheet.pivot = new Vector2(0.5f, 0f);
             sheet.offsetMin = sheet.offsetMax = Vector2.zero;
             AddRounded(sheet.gameObject, SheetColor, 56f, raycast: true); // raycast: taps on the sheet don't reach the backdrop

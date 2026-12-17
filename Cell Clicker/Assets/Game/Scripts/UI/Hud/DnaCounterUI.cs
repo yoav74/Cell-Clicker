@@ -27,7 +27,7 @@ namespace CellClicker.UI
         private const float BumpEpsilon = 0.001f;
 
         private double shown;
-        private double shownFloor = -1;
+        private double shownValue = -1;
         private float bump;
         private Color baseColor;
 
@@ -83,13 +83,14 @@ namespace CellClicker.UI
             RefreshAmountText();
         }
 
-        // Only rebuild the string when the visible number actually changes.
+        // Only rebuild the string when the text on screen would change. Above 1,000 DNA it shows "12.3K",
+        // which stays the same for many frames while DNA/sec flows; rebuilding it anyway made garbage every frame.
         private void RefreshAmountText()
         {
-            double floor = Math.Floor(shown);
-            if (floor == shownFloor) return;
+            double displayed = NumberFormatter.DisplayedValue(shown);
+            if (displayed == shownValue) return;
 
-            shownFloor = floor;
+            shownValue = displayed;
             amountText.text = NumberFormatter.Format(shown);
         }
     }

@@ -10,6 +10,8 @@ namespace CellClicker.UI
         [SerializeField] private OrganismRoster roster;
         [SerializeField] private TapPower tapPower;
 
+        protected override string AnalyticsName => "organisms";
+
         protected override void Subscribe()
         {
             roster.LevelChanged += OnLevelChanged;

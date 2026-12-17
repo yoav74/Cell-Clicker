@@ -7,9 +7,11 @@ namespace CellClicker.Platform
     public static class Services
     {
         public static ISettingsService Settings { get; set; }
+        public static IAuthService Auth { get; set; }
         public static ISaveService Save { get; set; }
         public static IConfigService Config { get; set; }
         public static ISoundService Sound { get; set; }
         public static IHapticsService Haptics { get; set; }
+        public static IAnalyticsService Analytics { get; set; }
     }
 }

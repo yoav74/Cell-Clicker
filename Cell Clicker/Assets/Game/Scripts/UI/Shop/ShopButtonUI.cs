@@ -1,4 +1,5 @@
 using CellClicker.Core;
+using CellClicker.Platform;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,9 @@ namespace CellClicker.UI
 
         private bool canBuy;
 
+        /// <summary>The shop's name in the shop_opened event, e.g. "organisms".</summary>
+        protected abstract string AnalyticsName { get; }
+
         /// <summary>Runs every frame while DNA/sec flows in, so it must not allocate.</summary>
         protected abstract bool AnyAffordable();
 
@@ -31,7 +35,7 @@ namespace CellClicker.UI
 
         private void Awake()
         {
-            GetComponent<Button>().onClick.AddListener(popup.Open);
+            GetComponent<Button>().onClick.AddListener(Open);
             badge.SetActive(false);
         }
 
@@ -54,6 +58,12 @@ namespace CellClicker.UI
 
             float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * pulseSpeed * Mathf.PI * 2f);
             pulseTarget.localScale = Vector3.one * Mathf.Lerp(1f, pulseScale, wave);
+        }
+
+        private void Open()
+        {
+            popup.Open();
+            Services.Analytics?.ShopOpened(AnalyticsName);
         }
 
         private void OnDnaChanged(double total) => Refresh();

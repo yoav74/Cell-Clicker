@@ -1,4 +1,5 @@
 using System;
+using CellClicker.Platform;
 using UnityEngine;
 
 namespace CellClicker.Core
@@ -34,6 +35,19 @@ namespace CellClicker.Core
 
             double earned = dnaPerSecond * rateShare * PaidTime(away).TotalSeconds;
             return double.IsFinite(earned) ? earned : 0;
+        }
+
+        /// <summary>Remote Config keys for <see cref="rateShare"/> and <see cref="maxHours"/>.</summary>
+        public const string RateShareKey = "offline_rate";
+        public const string MaxHoursKey = "offline_max_hours";
+
+        /// <summary>A runtime copy with the Remote Config values on top; this asset is the default and never changes.</summary>
+        public OfflineEarningsSettings WithRemoteValues(IRemoteConfigService remote)
+        {
+            OfflineEarningsSettings copy = Instantiate(this);
+            copy.rateShare = Mathf.Clamp01(remote.GetFloat(RateShareKey, rateShare));
+            copy.maxHours = Mathf.Max(0f, remote.GetFloat(MaxHoursKey, maxHours));
+            return copy;
         }
 
         private void OnValidate()

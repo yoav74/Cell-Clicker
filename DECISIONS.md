@@ -1,5 +1,29 @@
 # Decision log
 
+## 2026-12-17 — Game Override: 2 DNA per tap for half the players
+Key: Remote Config `tap_base_power` (DNA per tap before any Tap Power level), environment `development`.
+Values and for whom: default 1 for everyone; the Game Override "Tap Power test" sets it to 2 for 50% of players at random (JEXL `true`, rollout 50%). The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.
+Why / hypothesis: the first minute decides whether a new player stays. At 1 DNA per tap the first Tap Power (10 DNA) and the first Bacterium (15 DNA) take 10–15 taps each; at 2 they come twice as fast. If tap_base_power goes from 1 to 2, more new players reach their first Organism (the first DNA/sec, the "it plays itself" moment) in their first session, because the first goals are reached sooner.
+Goal number: in the funnel, the % of players who go from `play_pressed` to `organism_level_up` with `Organism_name = "Bacterium"` in their first session.
+Guard number (must not drop): day-1 retention. Doubling early income could make the start too easy and leave less to chase; also watch that `upgrade_bought` per player doesn't drop.
+Length: decided before the start, at least 7 days (class players are too few for a real result; this run is to learn the flow).
+AI: suggested `tap_base_power` as the key (the only remote value that changes the first minute), the 1 → 2 values, the goal and guard numbers. I chose it.
+Who: Yoav Gershman
+
+## 2026-12-09 — Save conflicts: the save with the most progress wins
+Options: last write wins / keep the most progress / ask the player / Cloud Save write lock
+Chose: keep the most progress, measured as DNA/sec (it only grows as Organisms and Upgrades are bought), on a tie the newer save wins. `MostProgressRule` decides it on the first cloud sync of each session (and after logging in). the losing save is replaced, and if the phone's save wins it is uploaded.
+Why: it's a one-player idle game with no trading or leaderboards, so the worst outcome is losing progress. With last write wins, a phone that played offline (or an old phone) could overwrite days of progress from another device. Asking the player would be one more screen for a rare case.
+AI: listed the four options from the lesson and recommended most progress for an idle game. I chose it. It also suggested DNA/sec rather than the DNA total, because the total goes down when DNA is spent.
+Who: Yoav Gershman
+
+## 2026-12-02 — 60 FPS, set in code
+Options: 30 FPS (the slides' suggestion for idle games and menus) / 60 FPS / the phone's full refresh rate (90–120 Hz)
+Chose: `Application.targetFrameRate = 60`, set once in `Bootstrap` from a field (`targetFrameRate`), for every scene.
+Why: This game is built upon good visuals and feedback for the users so i think the baseline of satisfying visuals is 60 fps at minimum, at 30 the game loses its feel on the first second. The Profiler on a Galaxy S25+ shows the real work is only a few ms of the 16.7 ms budget, so 60 costs little heat or battery. 90–120 FPS would double the work for an idle game where little moves.
+AI: checked the Profiler numbers with me, explained that most of the 16.3 ms frame is VSync waiting for the 60 FPS cap, and suggested 60 for the Level. It also suggested drawing the Home screen less often (`OnDemandRendering.renderFrameInterval`), which we left for later.
+Who: Yoav Gershman
+
 ## 2026-11-25 — Upgrade prices grow x3 per level
 Options: x1.5 per level (the course example) / x2.5 / x3 (x4 for Cheaper Organisms)
 Chose: x3 for Richer DNA (base 3,000) and Stronger Taps (base 1,000), x4 for Cheaper Organisms (base 5,000), 10 levels each

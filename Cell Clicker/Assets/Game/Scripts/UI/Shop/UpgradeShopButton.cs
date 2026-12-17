@@ -8,6 +8,8 @@ namespace CellClicker.UI
     {
         [SerializeField] private UpgradeSystem upgrades;
 
+        protected override string AnalyticsName => "upgrades";
+
         protected override void Subscribe() => upgrades.Changed += Refresh;
 
         protected override void Unsubscribe() => upgrades.Changed -= Refresh;

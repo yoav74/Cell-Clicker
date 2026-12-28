@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CellClicker.EditorTools
 {
     /// <summary>
-    /// Creates the Economy Config asset once and points it at the Tap Power, Organism, Upgrade and Offline
-    /// Earnings assets. Only empty links are filled, so later Inspector tweaks are never overwritten.
+    /// Creates the Economy Config asset once and points it at the Tap Power, Organism, Upgrade, Offline
+    /// Earnings and Rewarded Ad assets. Only empty links are filled, so later Inspector tweaks are never overwritten.
     /// </summary>
     public static class EconomyConfigDefaults
     {
@@ -25,6 +25,7 @@ namespace CellClicker.EditorTools
             var so = new SerializedObject(config);
             FillIfEmpty(so.FindProperty("tapPower"), TapPowerDefaults.GetOrCreate());
             FillIfEmpty(so.FindProperty("offlineEarnings"), OfflineEarningsDefaults.GetOrCreate());
+            FillIfEmpty(so.FindProperty("rewardedAd"), RewardedAdDefaults.GetOrCreate());
 
             SerializedProperty organisms = so.FindProperty("organisms");
             if (organisms.arraySize == 0) FillArray(organisms, OrganismDefaults.GetOrCreate());

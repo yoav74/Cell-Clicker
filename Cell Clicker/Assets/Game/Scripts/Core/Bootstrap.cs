@@ -48,8 +48,22 @@ namespace CellClicker.Core
             Services.Notifications = new LogNotifications();
 #endif
             Services.Analytics = new UgsAnalytics();
+            Services.Ads = CreateAds();
+            Services.Ads.Initialize();
 
             DontDestroyOnLoad(new GameObject("Return Reminder", typeof(ReturnReminder)));
+        }
+
+        // Ads services are components (they need Update), on their own object that outlives this scene.
+        private static IAdsService CreateAds()
+        {
+            var ads = new GameObject("Ads");
+            DontDestroyOnLoad(ads);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            return ads.AddComponent<AdMobAdsService>();
+#else
+            return ads.AddComponent<DummyAdsService>();
+#endif
         }
 
         // Offline is normal: give the network a few seconds, then play with the local save and the built-in values.

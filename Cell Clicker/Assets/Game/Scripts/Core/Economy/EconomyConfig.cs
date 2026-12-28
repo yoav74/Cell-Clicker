@@ -8,7 +8,7 @@ namespace CellClicker.Core
 {
     /// <summary>
     /// The economy in one place, read through <c>Services.Config</c>: points at the Tap Power, Organism,
-    /// Upgrade and Offline Earnings assets, so a designer finds all the tuning from here. Some values can be
+    /// Upgrade, Offline Earnings and Rewarded Ad assets, so a designer finds all the tuning from here. Some values can be
     /// overridden by Remote Config (<see cref="WithRemoteValues"/>). Values match the economy sheet (linked in the README).
     /// </summary>
     [CreateAssetMenu(fileName = "Economy Config", menuName = "Cell Clicker/Economy Config")]
@@ -19,6 +19,7 @@ namespace CellClicker.Core
         [Tooltip("In unlock order: each Organism is revealed once the one before it is recruited.")]
         [SerializeField] private OrganismDefinition[] organisms = Array.Empty<OrganismDefinition>();
         [SerializeField] private OfflineEarningsSettings offlineEarnings;
+        [SerializeField] private RewardedAdSettings rewardedAd;
 
         [Header("Upgrades, the big sink")]
         [Tooltip("In shop order. Each is an asset (Create > Cell Clicker > Upgrades).")]
@@ -27,6 +28,7 @@ namespace CellClicker.Core
         public TapPowerDefinition TapPower => tapPower;
         public OrganismDefinition[] Organisms => organisms;
         public OfflineEarningsSettings OfflineEarnings => offlineEarnings;
+        public RewardedAdSettings RewardedAd => rewardedAd;
         public UpgradeDefinition[] Upgrades => upgrades;
 
         /// <summary>

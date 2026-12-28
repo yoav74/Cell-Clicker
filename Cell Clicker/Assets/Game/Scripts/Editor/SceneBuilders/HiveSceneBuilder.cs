@@ -22,7 +22,7 @@ namespace CellClicker.EditorTools
     /// Layout (portrait, inside the safe area):
     ///   Header      - fixed height at the top (DNA total with a helix icon, Tap Power and DNA/sec pill)
     ///   Play Area   - everything between header and bottom strip; the hive scales to fit it, so it never covers the HUD
-    ///   Bottom strip - Organisms button (bottom-left), Upgrades button (bottom-right) and the hint between them,
+    ///   Bottom strip - Organisms button (bottom-left), Upgrades button (bottom-right), and between them the hint, then the Watch ad button,
     ///                  below the play area so they can't steal hive taps
     /// </summary>
     public static class HiveSceneBuilder
@@ -141,6 +141,8 @@ namespace CellClicker.EditorTools
             // Shop buttons in the bottom corners (Organisms left, Upgrades right) and their popups (above everything)
             OrganismShopBuilder.Build(canvas, safe, bank, tapPower, roster);
             UpgradeShopBuilder.Build(canvas, safe, bank, upgrades);
+
+            RewardedAdBuilder.Build(canvas, safe, bank, generator, saveSystem, spawner);
 
             var counter = canvasGo.AddComponent<DnaCounterUI>();
             var rate = canvasGo.AddComponent<DnaRateUI>();

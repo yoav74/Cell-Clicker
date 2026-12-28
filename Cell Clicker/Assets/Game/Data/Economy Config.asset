@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 75ebcef9062dc894e9568ac9f4164210, type: 2}
   - {fileID: 11400000, guid: e9c54feddc9358546ae61a5248b2a939, type: 2}
   offlineEarnings: {fileID: 11400000, guid: 4767633bf5beab3489f8ceeca7e5530b, type: 2}
+  rewardedAd: {fileID: 11400000, guid: 090f61a5f3655b941b1675e4a3830eba, type: 2}
   upgrades:
   - {fileID: 11400000, guid: 9e721b9cc6ff28446a6f4d67017d857a, type: 2}
   - {fileID: 11400000, guid: 59ae93b056b29d242a7c843043bbdf36, type: 2}

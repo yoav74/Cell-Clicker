@@ -5,7 +5,7 @@ Options (when to ask): on Home after the first Organism / in the Level when the 
 Options (when to remind): 24 hours after leaving / when Offline Earnings are full (2 hours)
 Chose: our own "Want a reminder?" question on Home, the first time the player comes back from the Level with DNA/sec above 0, never at launch. Only "Yes" opens Android's permission dialog, "Not now" asks again after 3 days. The rule: one reminder, 2 hours after the player leaves (the Offline Earnings cap), moved to 09:00 if it falls between 21:00 and 09:00, because Android can deliver up to an hour late. Text: "Your Offline Earnings are full / +X DNA is waiting in your Hive", with the player's real number. It is cancelled when they come back, and if they ignore it nothing more is sent until they play again. Players with no Organisms get no reminder.
 Why: by then the player has something earning for them, so the reminder means something, and Home is a calm moment that doesn't interrupt tapping. At 2 hours the message is true the moment it shows: the Hive has stopped collecting. The price is that someone who plays several times a day can get more than one reminder a day. The Reminders toggle in Settings turns it off.
-AI: offered the options, recommended asking on Home and a 24-hour reminder, drafted this entry and built it. I took the Home question and chose 2 hours instead.
+AI: offered the options, recommended asking on Home and a 24-hour reminder and built it. I took the Home question and chose 2 hours instead.
 Who: Yoav Gershman
 
 ## 2026-12-17 — Game Override: 2 DNA per tap for half the players

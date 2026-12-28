@@ -1,5 +1,12 @@
 # Decision log
 
+## 2026-12-28 — Rewarded ad in the Level, paying 5 minutes of DNA/sec
+Options: a DNA button in the Level / double Offline Earnings on Home / a Super-Booster
+Chose: a "Watch ad" button in the Level, between the two shop buttons, that pays 5 minutes of the player's DNA/sec. It shows only while an ad is ready and the player has an Organism.
+Why: it sits between the two shops, where players notice they're short of DNA. The reward grows with their income, so it stays useful. It's hidden when no ad is ready, so nobody taps a dead button.
+AI: offered the three options, recommended the DNA button with 5 minutes of DNA/sec and built it. I chose it, and asked to hide the button when no ad is ready.
+Who: Yoav Gershman
+
 ## 2026-12-28 — When we ask for notifications, and the reminder rule
 Options (when to ask): on Home after the first Organism / in the Level when the first Organism is recruited / on the "While you were away" card
 Options (when to remind): 24 hours after leaving / when Offline Earnings are full (2 hours)

@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace CellClicker.UI
 {
     /// <summary>
-    /// The Level's "Watch ad" offer. Hidden until the player makes DNA/sec, tappable only while an ad is ready,
-    /// and paid only when the ads service says the reward was earned, never on the tap.
+    /// The Level's "Watch ad" offer. Shown only while an ad is ready and the player makes DNA/sec, and paid
+    /// only when the ads service says the reward was earned, never on the tap.
     /// </summary>
     public class RewardedAdUI : MonoBehaviour
     {
@@ -57,15 +57,14 @@ namespace CellClicker.UI
         private void OnRateChanged(double dnaPerSecond)
         {
             offer = settings != null ? settings.Reward(dnaPerSecond) : 0;
-            button.gameObject.SetActive(offer > 0);
             SetReady(ready);
         }
 
         private void SetReady(bool value)
         {
             ready = value;
-            button.interactable = value;
-            label.text = value ? $"Watch ad\n+{NumberFormatter.Format(offer)} DNA" : "No ad ready";
+            button.gameObject.SetActive(ready && offer > 0);
+            label.text = $"Watch ad\n+{NumberFormatter.Format(offer)} DNA";
         }
 
         private void Watch()

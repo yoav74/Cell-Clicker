@@ -124,8 +124,10 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 ## A rewarded ad (Milestone 9)
 Google Mobile Ads 11.8.0, with Google's **test** IDs only. Setup steps and what the sample code got wrong: [`INTEGRATION.md`](INTEGRATION.md).
 
-- **The offer:** a *Watch ad* button in the Level, between the two shop buttons, that pays 5 minutes of the player's DNA/sec. It appears with the first Organism, shows the exact amount, and stays off ("No ad ready") until an ad has loaded. With no internet the game plays as usual.
+- **The offer:** a *Watch ad* button in the Level, between the two shop buttons, that pays 5 minutes of the player's DNA/sec. It shows the exact amount, and is there only while an ad is loaded and the player has an Organism. With no internet the game plays as usual.
 - **The reward:** paid only in the SDK's reward callback, then saved at once. Closing the ad early pays nothing. The next ad loads when the last one closes.
 - **Service:** `IAdsService`, created in Bootstrap: `AdMobAdsService` on Android (the only file that uses Google's SDK), `DummyAdsService` in the Editor (waits 2 seconds, then pays).
 - **Tuning:** the reward is in `Assets/Game/Data/Rewarded Ad.asset`.
 - **Permissions:** what the ad SDK added is in [`PERMISSIONS.md`](PERMISSIONS.md).
+
+**Video (watch an ad, 26 s):** https://youtube.com/shorts/SR97X1KQfnI ([file](docs/videos/m9-rewarded-ad.mp4)). Tap *Watch ad* with 101M DNA, watch the test ad to the end, close it: +12.1M DNA (5 minutes at 40.3K DNA/sec), 114M in total.

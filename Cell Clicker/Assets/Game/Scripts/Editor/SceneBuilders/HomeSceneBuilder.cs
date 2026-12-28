@@ -18,7 +18,7 @@ namespace CellClicker.EditorTools
     ///   Top    - Settings button (top-right), game title
     ///   Middle - DNA total + DNA/sec, and the "While you were away" card after a break
     ///   Bottom - big Play button in the thumb zone
-    /// The Settings popup (bottom sheet) holds the Player ID, log in / log out, and the Sound and Haptics toggles;
+    /// The Settings popup (bottom sheet) holds the Player ID, log in / log out, and the Sound, Vibration and Reminders toggles;
     /// Register opens its own popup on top.
     /// </summary>
     public static class HomeSceneBuilder
@@ -34,6 +34,9 @@ namespace CellClicker.EditorTools
         private static readonly Vector2 SettingsButtonSize = new Vector2(260f, MinTapSize);
         private const float SidePadding = 60f;
         private const float SettingsTop = 30f;
+        internal const string VibrationTitle = "Vibration";
+        internal const string RemindersToggleName = "Reminders Toggle";
+        internal const string RemindersTitle = "Reminders";
         private const float RowGap = 20f;
         private const float InputHeight = 130f;
         // Account popups cover almost the whole screen, so their fields sit in the top half, above the phone's keyboard.
@@ -42,7 +45,7 @@ namespace CellClicker.EditorTools
         private const float TitleTop = 200f; // below the Settings button
 
         private static readonly Color Gold = new Color32(255, 196, 64, 255);
-        private static readonly Color Ink = new Color32(30, 22, 10, 255);
+        internal static readonly Color Ink = new Color32(30, 22, 10, 255);
         private static readonly Color Teal = new Color32(110, 235, 195, 255);
         private static readonly Color RateColor = new Color32(255, 205, 100, 255);
         private static readonly Color Subtle = new Color32(150, 180, 190, 220);
@@ -107,7 +110,8 @@ namespace CellClicker.EditorTools
             Wire(home, "awayAmountText", awayAmount);
             Wire(home, "awayDetailText", awayDetail);
 
-            BuildSettings(canvas, safe); // last, so its popup draws over everything
+            BuildSettings(canvas, safe); // after the screen, so its popup draws over it
+            InterruptionUiBuilder.BuildReminderPrompt(canvas);
         }
 
         private static void BuildTotal(Transform safe, out TMP_Text total, out TMP_Text rate, out TMP_Text lastVisit)
@@ -145,7 +149,7 @@ namespace CellClicker.EditorTools
         private static void BuildSettings(Transform canvas, Transform safe)
         {
             PopupPanel popup = ShopPopupBuilder.BuildPopup(canvas, "Settings Popup", "Settings",
-                "Your account, sound and haptics", out RectTransform content, AccountSheetHeight);
+                "Your account, sound, vibration and reminders", out RectTransform content, AccountSheetHeight);
             // Built after Settings, so it opens on top of it.
             PopupPanel registerPopup = BuildRegisterPopup(canvas);
 
@@ -159,7 +163,8 @@ namespace CellClicker.EditorTools
             RectTransform toggles = ContentRow(content, "Toggles", MinTapSize);
             AddRowLayout(toggles);
             BuildSettingToggle<SoundToggleUI>(toggles, "Sound Toggle", "Sound", Vector2.zero);
-            BuildSettingToggle<HapticsToggleUI>(toggles, "Haptics Toggle", "Haptics", Vector2.zero);
+            BuildSettingToggle<HapticsToggleUI>(toggles, "Haptics Toggle", VibrationTitle, Vector2.zero);
+            BuildSettingToggle<RemindersToggleUI>(toggles, RemindersToggleName, RemindersTitle, Vector2.zero, on: false);
 
             BuildDeleteSave(content, status);
         }
@@ -289,7 +294,7 @@ namespace CellClicker.EditorTools
         }
 
         /// <summary>A rounded button with a text label filling <paramref name="rect"/>.</summary>
-        private static Button AddTextButton(RectTransform rect, string label, Color fill, Color ink)
+        internal static Button AddTextButton(RectTransform rect, string label, Color fill, Color ink)
         {
             Image image = AddRounded(rect.gameObject, fill, 40f, raycast: true);
             var button = rect.gameObject.AddComponent<Button>();
@@ -302,7 +307,7 @@ namespace CellClicker.EditorTools
         }
 
         // A full-width row in the popup's scrolling list.
-        private static RectTransform ContentRow(RectTransform content, string name, float height)
+        internal static RectTransform ContentRow(RectTransform content, string name, float height)
         {
             RectTransform row = Create(name, content);
             var element = row.gameObject.AddComponent<LayoutElement>();
@@ -311,7 +316,7 @@ namespace CellClicker.EditorTools
         }
 
         // Splits a row evenly between its children (two buttons side by side).
-        private static void AddRowLayout(RectTransform row)
+        internal static void AddRowLayout(RectTransform row)
         {
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = RowGap;
@@ -319,7 +324,7 @@ namespace CellClicker.EditorTools
             layout.childForceExpandWidth = layout.childForceExpandHeight = true;
         }
 
-        private static void BuildSettingToggle<T>(Transform parent, string name, string title, Vector2 position) where T : SettingToggleUI
+        internal static void BuildSettingToggle<T>(Transform parent, string name, string title, Vector2 position, bool on = true) where T : SettingToggleUI
         {
             RectTransform rect = Pin(Create(name, parent), Vector2.one, ToggleSize, position);
             Image background = AddRounded(rect.gameObject, Color.white, 40f, raycast: true);
@@ -328,7 +333,7 @@ namespace CellClicker.EditorTools
 
             RectTransform labelRect = Create("Label", rect);
             Stretch(labelRect);
-            TMP_Text label = AddText(labelRect.gameObject, title + "\nON", 40, Color.white, TmpSetup.SoftShadowPreset);
+            TMP_Text label = AddText(labelRect.gameObject, title + (on ? "\nON" : "\nOFF"), 40, Color.white, TmpSetup.SoftShadowPreset);
 
             var toggle = rect.gameObject.AddComponent<T>();
             Wire(toggle, "button", button);

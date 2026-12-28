@@ -1,5 +1,6 @@
 using CellClicker.Core;
 using CellClicker.Organisms;
+using CellClicker.Platform;
 using UnityEngine;
 
 namespace CellClicker.UI
@@ -50,6 +51,9 @@ namespace CellClicker.UI
         }
 
         protected override bool TryBuy() => roster.TryLevelUp(organism);
+
+        // A new Organism is the biggest moment in the shop; levelling one up is a normal purchase.
+        protected override HapticStrength BuyHaptic => organism.Level == 1 ? HapticStrength.Heavy : base.BuyHaptic;
 
         // Any Organism leveling up can unlock this one, so refresh every row.
         private void OnLevelChanged(Organism changed) => RefreshAll();

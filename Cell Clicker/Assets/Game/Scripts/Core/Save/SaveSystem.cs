@@ -7,7 +7,7 @@ namespace CellClicker.Core
 {
     /// <summary>
     /// Restores every <see cref="ISaveable"/> in the scene from <see cref="Services.Save"/> at startup and
-    /// saves them back: every few seconds while playing, and when the app is paused, closed or the scene ends.
+    /// saves them back: every few seconds while playing, and when the app loses focus, is paused, closed or the scene ends.
     /// Pause and leaving the Level are also cloud checkpoints (<see cref="ISaveService.SyncAsync"/>).
     /// </summary>
     // Runs its Start before the UI's Start, so the HUD shows the loaded values instead of rolling up from 0.
@@ -17,7 +17,7 @@ namespace CellClicker.Core
     {
         [Tooltip("Components that implement ISaveable, e.g. the DnaBank and OrganismRoster.")]
         [SerializeField] private MonoBehaviour[] saveables;
-        [Tooltip("Seconds between autosaves while playing. The game also saves when it is paused or closed.")]
+        [Tooltip("Seconds between autosaves while playing. The game also saves when it loses focus, is paused or closed.")]
         [SerializeField] private float autosaveInterval = 5f;
 
         private ISaveable[] targets = Array.Empty<ISaveable>();
@@ -51,6 +51,12 @@ namespace CellClicker.Core
         private void Update()
         {
             if (Time.unscaledTime >= nextAutosaveTime) Save();
+        }
+
+        // The shade, a dialog or the start of leaving. Local only: it happens often and may lead nowhere.
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) Save();
         }
 
         // Android may kill a backgrounded app without calling OnApplicationQuit, so pause is the important one.

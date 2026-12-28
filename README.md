@@ -19,8 +19,8 @@ Add Bigger units that can mine more DNA, give each unit upgrades and have booste
 Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg).
 
 - **Scenes:** Bootstrap → Home → Level. Bootstrap is first in the Scene List, runs once and never comes back.
-- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Analytics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
-- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Notifications, Trusted Time (Analytics is real since Milestone 7). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
+- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Notifications → Analytics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
+- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Trusted Time (Analytics is real since Milestone 7, Notifications since Milestone 8). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
 - **Assemblies:** Game.Editor → Game → Services. Services never references Game.
 
 ## Backend (Milestone 6)
@@ -74,6 +74,27 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 
 ![Cell Clicker funnel in the UGS Dashboard](docs/screenshots/m7-funnel.png)
 
+## When the phone interrupts (Milestone 8)
+- **Survives a kill:** `SaveSystem` writes the save when the game loses focus (`OnApplicationFocus(false)`) and when it is paused (`OnApplicationPause(true)`), as well as every 5 s and when leaving the Level. Focus loss saves only to the phone; pause also starts the cloud upload.
+- **Pause on return:** coming back to the Level from the background shows a *Paused* screen until the player taps *Resume* (`PauseScreenUI`, `Time.timeScale = 0`). DNA/sec counts game time (`Time.deltaTime`), so nothing runs behind the pause screen. The time away is paid once, as Offline Earnings.
+- **Return reminder:** one local notification when Offline Earnings are full (2 hours after leaving), moved to 09:00 if it falls between 22:00 and 09:00, cancelled when the player comes back (`ReturnReminder`, `INotificationService` / `AndroidNotifications`, channel *Reminders*). The game asks "Want a reminder?" on Home after the first Organism, and only "Yes" opens Android's permission dialog. Settings has a *Reminders* toggle. The rule and the reasons: `DECISIONS.md`.
+- **Haptics:** `IHapticsService` / `AndroidHaptics` calls Android's `VibrationEffect` through `AndroidJavaObject`. *Vibration* in Settings turns all of it off.
+
+| Moment | Strength | Vibration |
+| --- | --- | --- |
+| Hive tap, Settings toggles, Resume, "Yes, remind me" | Light | 12 ms, soft |
+| Organism Level, Tap Power or Upgrade bought | Medium | 25 ms |
+| New Organism recruited | Heavy | 45 ms, full strength |
+
+- **Permissions:** every permission in the final manifest and who added it: [`PERMISSIONS.md`](PERMISSIONS.md).
+
+<!-- TODO before submitting: replace this comment with the 20-30 s phone video (play, swipe the game away, open it again, the progress is there):
+**Video (survives a kill):** https://youtube.com/shorts/...
+-->
+<!-- TODO before submitting: save the phone screenshot as docs/screenshots/m8-notification.png and replace this comment with:
+<img src="docs/screenshots/m8-notification.png" alt="The return reminder on a phone" width="300">
+-->
+
 ## Economy
 - **Economy sheet:** [Cell Clicker economy sheet](https://docs.google.com/spreadsheets/d/1eVmkNFCU8AGZUAolbHfTbk1OuyTBsEdRGJzb0rYiS4o/edit?gid=2000618970). Both checks say Yes.
 - **Currency:** DNA. Sources: tapping the Hive, Organisms (DNA/sec), Offline Earnings. Sinks every session: Tap Power and Organism levels (Organisms shop).
@@ -86,6 +107,7 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 | --- | --- |
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Every real decision the team made, and why |
+| `PERMISSIONS.md` | Every Android permission in the build, who added it and why |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
 | `CREDITS.md` | Fonts and other assets we didn't make, with their licences |
 | `docs/` | Media for the README and course tasks: `diagrams/` (architecture), `screenshots/`, `videos/` |

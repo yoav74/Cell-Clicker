@@ -1,5 +1,13 @@
 # Decision log
 
+## 2026-12-28 — When we ask for notifications, and the reminder rule
+Options (when to ask): on Home after the first Organism / in the Level when the first Organism is recruited / on the "While you were away" card
+Options (when to remind): 24 hours after leaving / when Offline Earnings are full (2 hours)
+Chose: our own "Want a reminder?" question on Home, the first time the player comes back from the Level with DNA/sec above 0, never at launch. Only "Yes" opens Android's permission dialog; "Not now" asks again after 3 days. The rule: one reminder, 2 hours after the player leaves (the Offline Earnings cap), moved to 09:00 if it falls between 22:00 and 09:00. Text: "Your Offline Earnings are full / +X DNA is waiting in your Hive", with the player's real number. It is cancelled when they come back, and if they ignore it nothing more is sent until they play again. Players with no Organisms get no reminder.
+Why: by then the player has something earning for them, so the reminder means something, and Home is a calm moment that doesn't interrupt tapping. At 2 hours the message is true the moment it shows: the Hive has stopped collecting. The price is that someone who plays several times a day can get more than one reminder a day; the Reminders toggle in Settings turns it off.
+AI: offered the options and recommended asking on Home and reminding after 24 hours (never more than one a day). I took the Home question and chose 2 hours for the reminder.
+Who: Yoav Gershman
+
 ## 2026-12-17 — Game Override: 2 DNA per tap for half the players
 Options: test `tap_base_power` (DNA per tap) / `offline_rate` / `offline_max_hours` (the three Remote Config keys)
 Chose: Game Override "Tap Power test" on `tap_base_power` in `development`: default 1, set to 2 for 50% of players (JEXL `true`, rollout 50%), running at least 7 days. The game sends the player's `assignmentId` and the value they got as `config_assigned`, so every other event can be split by group.

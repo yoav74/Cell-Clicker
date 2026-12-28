@@ -116,6 +116,6 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 
 - **Permissions:** every permission in the final manifest and who added it: [`PERMISSIONS.md`](PERMISSIONS.md).
 
-**Video (survives a kill, 25 s):** [`docs/videos/m8-survives-kill.mp4`](docs/videos/m8-survives-kill.mp4). Recruit Volvox (3.11K → 34.6K DNA/sec), swipe the game away, open it again: the DNA and the Organism are still there.
+**Video (survives a kill, 25 s):** https://youtube.com/shorts/fRsRuHwFWsA ([file](docs/videos/m8-survives-kill.mp4)). Recruit Volvox (3.11K → 34.6K DNA/sec), swipe the game away, open it again: the DNA and the Organism are still there.
 
 <img src="docs/screenshots/m8-notification.png" alt="The return reminder on a phone" width="300">

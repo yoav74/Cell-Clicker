@@ -7,7 +7,8 @@
         "Unity.Services.Authentication",
         "Unity.Services.CloudSave",
         "Unity.Services.RemoteConfig",
-        "Unity.Services.Analytics"
+        "Unity.Services.Analytics",
+        "Unity.Notifications.Android"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

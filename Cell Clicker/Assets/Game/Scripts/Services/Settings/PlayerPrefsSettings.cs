@@ -11,18 +11,23 @@ namespace CellClicker.Platform
     {
         private const string SoundKey = "settings.soundOn";
         private const string HapticsKey = "settings.hapticsOn";
+        private const string RemindersKey = "settings.remindersOn";
+        private const string ReminderAskKey = "settings.reminderAskAfterUtc";
         private const string AccountKey = "account.username";
 
         private bool soundOn;
         private bool hapticsOn;
+        private bool remindersOn;
         private string accountUsername;
 
         public event Action Changed;
 
         public PlayerPrefsSettings()
         {
-            soundOn = Read(SoundKey);
-            hapticsOn = Read(HapticsKey);
+            // New players get sound and haptics on; reminders only after they say yes.
+            soundOn = Read(SoundKey, true);
+            hapticsOn = Read(HapticsKey, true);
+            remindersOn = Read(RemindersKey, false);
             accountUsername = PlayerPrefs.HasKey(AccountKey) ? PlayerPrefs.GetString(AccountKey) : null;
         }
 
@@ -36,6 +41,23 @@ namespace CellClicker.Platform
         {
             get => hapticsOn;
             set => Write(ref hapticsOn, value, HapticsKey);
+        }
+
+        public bool RemindersOn
+        {
+            get => remindersOn;
+            set => Write(ref remindersOn, value, RemindersKey);
+        }
+
+        // PlayerPrefs has no long, so the ticks are kept as text.
+        public DateTime ReminderAskAfterUtc
+        {
+            get => long.TryParse(PlayerPrefs.GetString(ReminderAskKey), out long ticks) ? new DateTime(ticks, DateTimeKind.Utc) : DateTime.MinValue;
+            set
+            {
+                PlayerPrefs.SetString(ReminderAskKey, value.Ticks.ToString());
+                PlayerPrefs.Save();
+            }
         }
 
         public string AccountUsername
@@ -53,8 +75,7 @@ namespace CellClicker.Platform
             }
         }
 
-        // New players get sound and haptics on.
-        private static bool Read(string key) => PlayerPrefs.GetInt(key, 1) == 1;
+        private static bool Read(string key, bool defaultValue) => PlayerPrefs.GetInt(key, defaultValue ? 1 : 0) == 1;
 
         private void Write(ref bool field, bool value, string key)
         {

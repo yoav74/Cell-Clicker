@@ -42,6 +42,9 @@ namespace CellClicker.UI
 
         protected abstract bool TryBuy();
 
+        /// <summary>Read after a purchase, so a row can make its big moments stronger.</summary>
+        protected virtual HapticStrength BuyHaptic => buyHaptic;
+
         /// <summary>Rebuild the icon tint and all texts.</summary>
         protected abstract void RefreshTexts();
 
@@ -97,7 +100,7 @@ namespace CellClicker.UI
 
             punch = 1f;
             Services.Sound?.Play(resolvedBuySound);
-            Services.Haptics?.Pulse(buyHaptic);
+            Services.Haptics?.Pulse(BuyHaptic);
         }
     }
 }

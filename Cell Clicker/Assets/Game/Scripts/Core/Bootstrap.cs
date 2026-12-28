@@ -42,7 +42,14 @@ namespace CellClicker.Core
             Services.Config = new ScriptableObjectConfigService(economy);
             Services.Sound = new AudioSourceSound(Services.Settings);
             Services.Haptics = new AndroidHaptics(Services.Settings);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Services.Notifications = new AndroidNotifications();
+#else
+            Services.Notifications = new LogNotifications();
+#endif
             Services.Analytics = new UgsAnalytics();
+
+            DontDestroyOnLoad(new GameObject("Return Reminder", typeof(ReturnReminder)));
         }
 
         // Offline is normal: give the network a few seconds, then play with the local save and the built-in values.

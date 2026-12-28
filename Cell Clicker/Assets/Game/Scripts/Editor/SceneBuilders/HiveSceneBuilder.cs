@@ -163,6 +163,7 @@ namespace CellClicker.EditorTools
             EnsureEventSystem();
             SetupCamera();
             HiveVisualPolish.Apply();
+            InterruptionUiBuilder.BuildPauseScreen(canvas); // last, over everything
 
             EditorSceneManager.MarkSceneDirty(canvasGo.scene);
             Selection.activeGameObject = hiveRect.gameObject;

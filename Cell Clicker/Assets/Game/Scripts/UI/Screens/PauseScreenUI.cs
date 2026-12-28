@@ -7,7 +7,8 @@ namespace CellClicker.UI
     /// <summary>
     /// Pauses the Level when the app goes to the background, so the player comes back to a "Paused" screen and
     /// continues when they are ready. The Level runs on game time (Time.deltaTime), so timeScale 0 stops all of it.
-    /// Pulling down the notification shade doesn't pause: the game is still on screen.
+    /// Pulling down the notification shade doesn't pause: the game is still on screen. A rewarded ad doesn't either:
+    /// Android pauses the game under it, but the player never left.
     /// </summary>
     public class PauseScreenUI : MonoBehaviour
     {
@@ -28,7 +29,7 @@ namespace CellClicker.UI
         // On the way out, not on return: the screen is already there in the first frame the player sees.
         private void OnApplicationPause(bool paused)
         {
-            if (paused) SetPaused(true);
+            if (paused && Services.Ads?.IsShowing != true) SetPaused(true);
         }
 
         // timeScale is global: never leave the next scene frozen.

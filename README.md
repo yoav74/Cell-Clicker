@@ -19,6 +19,7 @@ Add Bigger units that can mine more DNA, give each unit upgrades and have booste
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Every real decision the team made, and why |
 | `PERMISSIONS.md` | Every Android permission in the build, who added it and why |
+| `INTEGRATION.md` | The ad SDK: version, setup steps, and what the sample code got wrong |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
 | `CREDITS.md` | Fonts and other assets we didn't make, with their licences |
 | `docs/` | Media for the README and course tasks: `diagrams/` (architecture), `screenshots/`, `videos/` |
@@ -40,8 +41,8 @@ Phone video: [YouTube Short](https://www.youtube.com/shorts/boJ_uWDqo5M)
 Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg).
 
 - **Scenes:** Bootstrap → Home → Level. Bootstrap is first in the Scene List, runs once and never comes back.
-- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Notifications → Analytics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
-- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Trusted Time (Analytics is real since Milestone 7, Notifications since Milestone 8). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
+- **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Notifications → Analytics → Ads (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
+- **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Trusted Time (Analytics is real since Milestone 7, Notifications since Milestone 8, Ads since Milestone 9). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
 - **Assemblies:** Game.Editor → Game → Services. Services never references Game.
 
 ## Economy (Milestone 4)
@@ -119,3 +120,14 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 **Video (survives a kill, 25 s):** https://youtube.com/shorts/fRsRuHwFWsA ([file](docs/videos/m8-survives-kill.mp4)). Recruit Volvox (3.11K → 34.6K DNA/sec), swipe the game away, open it again: the DNA and the Organism are still there.
 
 <img src="docs/screenshots/m8-notification.png" alt="The return reminder on a phone" width="300">
+
+## A rewarded ad (Milestone 9)
+Google Mobile Ads 11.8.0, with Google's **test** IDs only. Setup steps and what the sample code got wrong: [`INTEGRATION.md`](INTEGRATION.md).
+
+- **The offer:** a *Watch ad* button in the Level, between the two shop buttons, that pays 5 minutes of the player's DNA/sec. It shows the exact amount, and is there only while an ad is loaded and the player has an Organism. With no internet the game plays as usual.
+- **The reward:** paid only in the SDK's reward callback, then saved at once. Closing the ad early pays nothing. The next ad loads when the last one closes.
+- **Service:** `IAdsService`, created in Bootstrap: `AdMobAdsService` on Android (the only file that uses Google's SDK), `DummyAdsService` in the Editor (waits 2 seconds, then pays).
+- **Tuning:** the reward is in `Assets/Game/Data/Rewarded Ad.asset`.
+- **Permissions:** what the ad SDK added is in [`PERMISSIONS.md`](PERMISSIONS.md).
+
+**Video (watch an ad, 26 s):** https://youtube.com/shorts/SR97X1KQfnI ([file](docs/videos/m9-rewarded-ad.mp4)). Tap *Watch ad* with 101M DNA, watch the test ad to the end, close it: +12.1M DNA (5 minutes at 40.3K DNA/sec), 114M in total.

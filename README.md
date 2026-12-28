@@ -13,7 +13,28 @@ Add Bigger units that can mine more DNA, give each unit upgrades and have booste
 3. Build and run on an Android phone.
 4. In the Editor, press Play from `Assets/Game/Scenes/Bootstrap.unity`.
 
-## Architecture
+## Repo map
+| File | What it is |
+| --- | --- |
+| `pitch.md` | One-page pitch of the game |
+| `DECISIONS.md` | Every real decision the team made, and why |
+| `PERMISSIONS.md` | Every Android permission in the build, who added it and why |
+| `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
+| `CREDITS.md` | Fonts and other assets we didn't make, with their licences |
+| `docs/` | Media for the README and course tasks: `diagrams/` (architecture), `screenshots/`, `videos/` |
+| `Cell Clicker/` | The Unity project; our files are in `Assets/Game/` |
+
+## On two screen shapes and on a phone (Milestone 2)
+Device Simulator, two phones with different notches and aspect ratios. The safe area keeps the HUD clear of the notch.
+
+<p>
+  <img src="docs/screenshots/task2-simulator-1.png" alt="Level on a phone with a notch, 2.52K DNA" width="300">
+  <img src="docs/screenshots/task2-simulator-2.png" alt="Level on a taller phone with a hole-punch camera, 4.88K DNA" width="300">
+</p>
+
+Phone video: [YouTube Short](https://www.youtube.com/shorts/boJ_uWDqo5M)
+
+## Architecture (Milestone 3)
 ![Cell Clicker architecture: scenes, services, init order and assemblies](docs/diagrams/architecture.png)
 
 Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.svg).
@@ -22,6 +43,13 @@ Editable source: [`docs/diagrams/architecture.svg`](docs/diagrams/architecture.s
 - **Init order:** Bootstrap sets 60 FPS, then creates Settings → Auth → Save → Config → Sound → Haptics → Notifications → Analytics (Sound and Haptics read Settings, the Save needs Auth), goes online (see **Backend**), then opens Home.
 - **Services:** screens and systems reach them through `Services.X`, never PlayerPrefs or files directly. Dashed boxes are planned services: Ads, Trusted Time (Analytics is real since Milestone 7, Notifications since Milestone 8). (The diagram image predates Milestone 6; Auth and Cloud Save are now real, see **Backend**.)
 - **Assemblies:** Game.Editor → Game → Services. Services never references Game.
+
+## Economy (Milestone 4)
+- **Economy sheet:** [Cell Clicker economy sheet](https://docs.google.com/spreadsheets/d/1eVmkNFCU8AGZUAolbHfTbk1OuyTBsEdRGJzb0rYiS4o/edit?gid=2000618970). Both checks say Yes.
+- **Currency:** DNA. Sources: tapping the Hive, Organisms (DNA/sec), Offline Earnings. Sinks every session: Tap Power and Organism levels (Organisms shop).
+- **Organisms:** each one costs ~12x the last and earns ~12x, so every new Organism multiplies income about 4x.
+- **Big sink:** the Upgrades shop. Richer DNA (+25% all DNA per level, price 3,000 × 3^level, the sheet's curve), Stronger Taps (+50% DNA per tap, 1,000 × 3^level) and Cheaper Organisms (-5% Organism cost, 5,000 × 4^level), 10 levels each. Prices grow ×3 because income grows ~×4 with every new Organism.
+- **Config:** every economy number lives in `Assets/Game/Data/Economy Config.asset` (it points at the Tap Power, Organism, Upgrade and Offline Earnings assets) and is read through `Services.Config`. Three of them can be overridden by Remote Config (see **Backend**).
 
 ## Backend (Milestone 6)
 Unity Gaming Services, environment **`development`** (set in `Bootstrap`). Packages: Authentication, Cloud Save, Remote Config.
@@ -77,7 +105,7 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 ## When the phone interrupts (Milestone 8)
 - **Survives a kill:** `SaveSystem` writes the save when the game loses focus (`OnApplicationFocus(false)`) and when it is paused (`OnApplicationPause(true)`), as well as every 5 s and when leaving the Level. Focus loss saves only to the phone; pause also starts the cloud upload.
 - **Pause on return:** coming back to the Level from the background shows a *Paused* screen until the player taps *Resume* (`PauseScreenUI`, `Time.timeScale = 0`). DNA/sec counts game time (`Time.deltaTime`), so nothing runs behind the pause screen. The time away is paid once, as Offline Earnings.
-- **Return reminder:** one local notification when Offline Earnings are full (2 hours after leaving), moved to 09:00 if it falls between 22:00 and 09:00, cancelled when the player comes back (`ReturnReminder`, `INotificationService` / `AndroidNotifications`, channel *Reminders*). The game asks "Want a reminder?" on Home after the first Organism, and only "Yes" opens Android's permission dialog. Settings has a *Reminders* toggle. The rule and the reasons: `DECISIONS.md`.
+- **Return reminder:** one local notification when Offline Earnings are full (2 hours after leaving), only between 09:00 and 22:00 (Android can deliver up to an hour late, so anything after 21:00 moves to 09:00), cancelled when the player comes back (`ReturnReminder`, `INotificationService` / `AndroidNotifications`, channel *Reminders*). The game asks "Want a reminder?" on Home after the first Organism, and only "Yes" opens Android's permission dialog. Settings has a *Reminders* toggle. The rule and the reasons: `DECISIONS.md`.
 - **Haptics:** `IHapticsService` / `AndroidHaptics` calls Android's `VibrationEffect` through `AndroidJavaObject`. *Vibration* in Settings turns all of it off.
 
 | Moment | Strength | Vibration |
@@ -88,37 +116,6 @@ UGS Analytics, environment **`development`**. The event plan (6 custom events, t
 
 - **Permissions:** every permission in the final manifest and who added it: [`PERMISSIONS.md`](PERMISSIONS.md).
 
-<!-- TODO before submitting: replace this comment with the 20-30 s phone video (play, swipe the game away, open it again, the progress is there):
-**Video (survives a kill):** https://youtube.com/shorts/...
--->
-<!-- TODO before submitting: save the phone screenshot as docs/screenshots/m8-notification.png and replace this comment with:
+**Video (survives a kill, 25 s):** [`docs/videos/m8-survives-kill.mp4`](docs/videos/m8-survives-kill.mp4). Recruit Volvox (3.11K → 34.6K DNA/sec), swipe the game away, open it again: the DNA and the Organism are still there.
+
 <img src="docs/screenshots/m8-notification.png" alt="The return reminder on a phone" width="300">
--->
-
-## Economy
-- **Economy sheet:** [Cell Clicker economy sheet](https://docs.google.com/spreadsheets/d/1eVmkNFCU8AGZUAolbHfTbk1OuyTBsEdRGJzb0rYiS4o/edit?gid=2000618970). Both checks say Yes.
-- **Currency:** DNA. Sources: tapping the Hive, Organisms (DNA/sec), Offline Earnings. Sinks every session: Tap Power and Organism levels (Organisms shop).
-- **Organisms:** each one costs ~12x the last and earns ~12x, so every new Organism multiplies income about 4x.
-- **Big sink:** the Upgrades shop. Richer DNA (+25% all DNA per level, price 3,000 × 3^level, the sheet's curve), Stronger Taps (+50% DNA per tap, 1,000 × 3^level) and Cheaper Organisms (-5% Organism cost, 5,000 × 4^level), 10 levels each. Prices grow ×3 because income grows ~×4 with every new Organism.
-- **Config:** every economy number lives in `Assets/Game/Data/Economy Config.asset` (it points at the Tap Power, Organism, Upgrade and Offline Earnings assets) and is read through `Services.Config`. Three of them can be overridden by Remote Config (see **Backend**).
-
-## Repo map
-| File | What it is |
-| --- | --- |
-| `pitch.md` | One-page pitch of the game |
-| `DECISIONS.md` | Every real decision the team made, and why |
-| `PERMISSIONS.md` | Every Android permission in the build, who added it and why |
-| `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
-| `CREDITS.md` | Fonts and other assets we didn't make, with their licences |
-| `docs/` | Media for the README and course tasks: `diagrams/` (architecture), `screenshots/`, `videos/` |
-| `Cell Clicker/` | The Unity project; our files are in `Assets/Game/` |
-
-## Task 2: on two screen shapes and on a phone
-Device Simulator, two phones with different notches and aspect ratios. The safe area keeps the HUD clear of the notch.
-
-<p>
-  <img src="docs/screenshots/task2-simulator-1.png" alt="Level on a phone with a notch, 2.52K DNA" width="300">
-  <img src="docs/screenshots/task2-simulator-2.png" alt="Level on a taller phone with a hole-punch camera, 4.88K DNA" width="300">
-</p>
-
-Phone video: [YouTube Short](https://www.youtube.com/shorts/boJ_uWDqo5M)

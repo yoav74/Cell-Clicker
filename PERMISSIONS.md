@@ -31,6 +31,7 @@ Not permissions, but in the same merged manifest. "Ad SDK" is the Google Mobile 
 | `activity` `…play.core.hsdp.service.HsdpShimActivity` | `com.google.android.play:hsdp` | Google Play screens opened from an ad. |
 | `activity` `…gms.common.api.GoogleApiActivity`, `meta-data` `com.google.android.gms.version` | `play-services-base`, `play-services-basement` | Google Play services basics. |
 | `androidx.work.*` services and receivers | `androidx.work:work-runtime` | WorkManager, the SDK's background jobs. |
+| `provider` `androidx.startup.InitializationProvider`, with `androidx.work.WorkManagerInitializer` | `androidx.work:work-runtime` | Starts WorkManager when the app opens. Other AndroidX libraries in the build use the same provider. |
 | `service` `androidx.room.MultiInstanceInvalidationService` | `androidx.room:room-runtime` | WorkManager's small database. |
 | `uses-library` `android.ext.adservices`, `org.apache.http.legacy` | `androidx.privacysandbox.ads`, the plugin's `googlemobileads-unity.aar` | Optional system libraries the SDK uses when the phone has them. |
 
